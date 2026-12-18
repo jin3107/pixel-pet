@@ -1,43 +1,75 @@
+<p align="center"><img src="renderer/app-icon.png" width="96" height="96" alt="Pixel Pet icon"></p>
+
+<h1 align="center">Pixel Pet</h1>
+
+<p align="center"><b>A pixel-art companion that lives on your Windows taskbar.</b><br>
+Pick Clawd, a cat or a sheep. It walks, plays, checks in on you, and can borrow an LLM as a tiny brain.</p>
+
+<p align="center">
+  <a href="https://github.com/jin3107/pixel-pet/releases/latest"><img src="https://img.shields.io/github/v/release/jin3107/pixel-pet?label=version&color=c2410c" alt="Latest release"></a>
+  <a href="https://github.com/jin3107/pixel-pet/releases"><img src="https://img.shields.io/github/downloads/jin3107/pixel-pet/total?color=c2410c" alt="Downloads"></a>
+  <a href="https://github.com/jin3107/pixel-pet/stargazers"><img src="https://img.shields.io/github/stars/jin3107/pixel-pet?style=flat&color=c2410c" alt="GitHub stars"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 and 11"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c2410c" alt="MIT license"></a>
+</p>
+
+<p align="center"><img src="docs/media/hero.gif" width="900" alt="Clawd walking in, stopping for a coffee and walking off"></p>
+
 <div align="center">
-  <img src="renderer/app-icon.png" width="96" height="96" alt="Pixel Pet icon" />
 
-  # Pixel Pet
+### Download
 
-  A pixel-art desktop pet for Windows. Pick Clawd, a cat or a sheep; it wanders
-  along your taskbar, reacts to you, does tricks, checks in on you now and then,
-  and can even use an LLM as a tiny brain.
+**[pixel-pet.exe](https://github.com/jin3107/pixel-pet/releases/latest/download/pixel-pet.exe)** · Windows installer
 
-  [![Release](https://img.shields.io/github/v/release/jin3107/pixel-pet?style=flat-square)](https://github.com/jin3107/pixel-pet/releases/latest)
-  [![Downloads](https://img.shields.io/github/downloads/jin3107/pixel-pet/total?style=flat-square)](https://github.com/jin3107/pixel-pet/releases)
-  [![Stars](https://img.shields.io/github/stars/jin3107/pixel-pet?style=flat-square)](https://github.com/jin3107/pixel-pet/stargazers)
-  [![License](https://img.shields.io/github/license/jin3107/pixel-pet?style=flat-square)](LICENSE)
-  [![Platform](https://img.shields.io/badge/platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)](#requirements)
-  [![Electron](https://img.shields.io/badge/Electron-45-47848F?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[All releases](https://github.com/jin3107/pixel-pet/releases) · [Build from source](#building-from-source)
 
-  <br>
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.png">
-    <img alt="Clawd, the cat and the sheep in a grid of poses: standing, typing on a laptop, DJing, surfing, being petted, parachuting and more" src="docs/images/showcase-light.png" width="900">
-  </picture>
 </div>
 
-<br>
+> [!NOTE]
+> The installer is not code-signed, so Windows SmartScreen may warn you the first time
+> ("More info", then "Run anyway"). The interface text (tray menu, settings, default
+> check-in messages) is currently in Vietnamese.
 
-On first launch it asks which companion you want, then walks along the taskbar
-on its own and every so often breaks into a trick. Pick it up and drop it and it
-free-falls, sometimes with a parachute. It is a transparent, always-on-top,
-click-through window, so it never blocks what is underneath it.
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h3>3</h3>pets to choose from</td>
+    <td align="center" width="25%"><h3>8</h3>tricks for Clawd</td>
+    <td align="center" width="25%"><h3>0</h3>telemetry, accounts<br>or ads</td>
+    <td align="center" width="25%"><h3>MIT</h3>free and open source</td>
+  </tr>
+</table>
 
-## Download
+## Why Pixel Pet
 
-Grab **`pixel-pet.exe`** from the [latest release](https://github.com/jin3107/pixel-pet/releases/latest)
-and run it. The installer is not code-signed, so Windows SmartScreen may warn
-you the first time ("More info", then "Run anyway"). The installed app starts
-with Windows; untick **Chạy cùng Windows** in the tray menu if you do not want that.
+- **It stays out of the way.** A transparent, always-on-top, click-through window: it never blocks
+  what is underneath, and it sidesteps your pointer when you come close.
+- **It feels alive.** It wanders the taskbar, breaks into tricks on its own, and walks over to your
+  cursor when the mouse has been still for a while.
+- **It looks after you.** A short check-in now and then: drink water, stretch, rest your eyes.
+- **It is all pixels.** Every frame is hand-placed rectangles painted on one grid, sharp at any
+  display scale.
 
-> The interface text (tray menu, settings, the default check-in messages) is
-> currently in Vietnamese.
+If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
+
+## See it move
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/held.gif" alt="Clawd swinging as it is dragged"><br><b>Pick it up</b><br>Drag it around: the body swings behind your pointer and the arms flail.</td>
+    <td width="25%" valign="top"><img src="docs/media/parachute.gif" alt="Clawd coming down under a striped parachute"><br><b>Drop it</b><br>It free-falls, and sometimes opens a parachute and drifts down.</td>
+    <td width="25%" valign="top"><img src="docs/media/rocket.gif" alt="Clawd flying with two rockets"><br><b>Rocket pack</b><br>Now and then a release lights two rockets and it flies somewhere else first.</td>
+    <td width="25%" valign="top"><img src="docs/media/surf.gif" alt="Clawd riding a surfboard"><br><b>Surfing</b><br>Rides a board along the taskbar.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/code.gif" alt="Clawd typing on a laptop"><br><b>Coding</b><br>Pulls out a laptop, sits down and types.</td>
+    <td width="25%" valign="top"><img src="docs/media/coffee.gif" alt="Clawd drinking coffee"><br><b>Coffee break</b><br>Lifts a mug and takes two sips.</td>
+    <td width="25%" valign="top"><img src="docs/media/music.gif" alt="Clawd playing at a DJ desk"><br><b>DJ set</b><br>Headphones on, desk out, head nodding.</td>
+    <td width="25%" valign="top"><img src="docs/media/soccer.gif" alt="Clawd juggling a ball"><br><b>Keepy-uppy</b><br>Juggles a ball off its head and arms.</td>
+  </tr>
+</table>
+
+On first launch it asks which companion you want. **Hover its head** to pet it (hearts), **click and
+hold** to pick it up.
 
 ## The pets
 
@@ -50,13 +82,6 @@ with Windows; untick **Chạy cùng Windows** in the tray menu if you do not wan
 All three are built the same way: hand-placed pixel rectangles on one grid (no
 images), so they blink, walk, dangle when picked up, get happy `^ ^` eyes when
 petted, `X` eyes when dropped, and open a parachute.
-
-Things you can do with the mouse:
-
-- **Hover its head** to pet it (hearts).
-- **Click and hold** to pick it up, drop it anywhere and watch it fall.
-- It **sidesteps your pointer** when you come close, and **walks over to your
-  cursor** if the mouse has been still for a while.
 
 ## Screenshots
 
@@ -150,13 +175,19 @@ and then only to the endpoint you chose. There is no telemetry. Settings live in
 
 ## Requirements
 
-- Windows
+- Windows 10 or 11
 
-## Contributing
+## Building from source
 
-Want to run it from source, build the installer or add a trick? See
-[CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see
-[SECURITY.md](SECURITY.md).
+```bash
+npm install
+npm start          # run the pet
+npm run lab        # Frame Lab: preview and hand-draw animation frames
+npm run dist       # build the installer
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the project layout and known setup issues. To report a
+security problem, see [SECURITY.md](SECURITY.md).
 
 ## Credits and disclaimer
 
