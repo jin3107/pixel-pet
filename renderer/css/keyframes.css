@@ -13,6 +13,10 @@
   50%      { transform: translateY(-2px); }
 }
 
+/* Clawd's stride, six equal beats (0.1s each): stand, legs 2+4 lift (foot up one cell-half), legs 2+4 step down (leg longer than at
+   rest, body hops one cell-half), stand, legs 1+3 lift, legs 1+3 step down. Legs scale from the hip so they stay joined to the body. */
+/* the whole body (legs included) hops up one cell-half on each step-down beat, so the stepping foot lands on the ground line */
+/* arms follow the legs, relative to the body: up a half-cell while the feet lift, down a half-cell while they step down, rest on each stand */
 @keyframes walk-leg-a {
   0%, 100% { transform: translateY(-3px); }
   50%      { transform: translateY(0); }
@@ -62,18 +66,17 @@
 }
 
 @keyframes sit-breathe {
-  0%, 100% { transform: translateY(4px) scaleY(1); }
-  50%      { transform: translateY(4px) scaleY(1.02); }
+  0%, 100% { transform: translateY(3.75px); }
 }
 
 @keyframes type-arm-l {
-  0%   { transform: translateY(3px); }
+  0%   { transform: translateY(3.75px); }
   50%  { transform: translateY(0); }
 }
 
 @keyframes type-arm-r {
   0%   { transform: translateY(0); }
-  50%  { transform: translateY(3px); }
+  50%  { transform: translateY(3.75px); }
 }
 
 /* coffee: cup offsets are relative to the cup's resting spot (x 74..86 + handle to 90, y 7..17) */
@@ -115,6 +118,19 @@
 @keyframes sway {
   0%, 100% { transform: rotate(4deg); }
   50%      { transform: rotate(-4deg); }
+}
+
+/* ── rocket pack: flame length toggles, puffs hop backwards and down in whole steps then vanish ── */
+@keyframes rocket-flame {
+  0%   { scale: 1 1; }
+  50%  { scale: 1 0.65; }
+}
+
+@keyframes rocket-puff {
+  0%   { translate: 0 0;       opacity: 1; }
+  25%  { translate: -12px 3px; opacity: 1; }
+  50%  { translate: -24px 6px; opacity: 0.8; }
+  75%  { translate: -36px 9px; opacity: 0.5; }
 }
 
 @keyframes dangle {
@@ -248,25 +264,29 @@
   to { visibility: visible; }
 }
 
-/* ── held: only the feet swing; the upper part of each leg stays under the torso ── */
-@keyframes hang-foot-a {
-  0%   { translate: 3px 0; }
-  50%  { translate: -3px 0; }
-}
-
-@keyframes hang-foot-b {
-  0%   { translate: -3px 0; }
-  50%  { translate: 3px 0; }
-}
-
 /* ── parachute: staged opening (scale is stepped so the canopy pops open like pixel art), then a small side bob ── */
 @keyframes chute-open {
-  0%   { scale: 0 0; }
-  20%  { scale: 0.25 0.2; }
-  40%  { scale: 0.55 0.5; }
-  60%  { scale: 0.85 0.8; }
-  80%  { scale: 1.08 1.1; }
-  100% { scale: 1 1; }
+  0%    { scale: 0.25 0.6; }
+  33.3% { scale: 0.55 0.78; }
+  66.6% { scale: 1.08 1; }
+  100%  { scale: 1 1; }
+}
+
+@keyframes chute-strings-open {
+  0%    { scale: 0.25 1; }
+  33.3% { scale: 0.55 1; }
+  66.6% { scale: 1.08 1; }
+  100%  { scale: 1 1; }
+}
+
+@keyframes chute-leg-a {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.75); }
+}
+
+@keyframes chute-leg-b {
+  0%, 100% { transform: scaleY(0.75); }
+  50%      { transform: scaleY(1); }
 }
 
 @keyframes chute-bob {
@@ -357,4 +377,88 @@
   74%  { translate: 0 -3px; }
   82%  { translate: 2px -3px; }
   92%  { translate: 4px -1px; }
+}
+
+
+/* rocket puffs under Clawd's pods: drop away in whole cells and fade */
+@keyframes cpuff-fall {
+  0%   { translate: 0 0;      opacity: 1; }
+  25%  { translate: 0 3.75px; opacity: 1; }
+  50%  { translate: 0 7.5px;  opacity: 0.8; }
+  75%  { translate: 0 11.25px; opacity: 0.5; }
+}
+
+
+/* Clawd landing, 12 beats a second like the real pet */
+@keyframes land-squash {
+  0%   { scale: 1.125 0.833; }
+  50%  { scale: 1.125 0.917; }
+  100% { scale: 1 1; }
+}
+
+@keyframes land-eyes {
+  0%   { scale: 1 0.25; }
+  100% { scale: 1 1; }
+}
+
+@keyframes relax-hop {
+  0%   { translate: 0 -7.5px; }
+  20%  { translate: 0 -11.25px; }
+  40%  { translate: 0 -7.5px; }
+  60%  { translate: 0 0; }
+}
+
+/* dome squashing onto the ground: whole-pixel steps of shift, scale about the hem, slide left; gone at the end */
+@keyframes chute-collapse {
+  0%     { transform: translate(0, 22.5px) scale(1, 0.75); }
+  14.29% { transform: translate(0, 56.25px) scale(0.944, 0.75); }
+  28.57% { transform: translate(0, 63.75px) scale(0.778, 0.667); }
+  42.86% { transform: translate(0, 63.75px) scale(0.778, 0.583); }
+  57.14% { transform: translate(-26.25px, 75px) scale(0.833, 0.5); }
+  71.43% { transform: translate(-52.5px, 93.75px) scale(0.889, 0.333); }
+  85.71% { transform: translate(-78.75px, 116.25px) scale(0.944, 0.25); }
+  100%   { transform: translate(-78.75px, 116.25px) scale(0.944, 0.25); opacity: 0; }
+}
+
+/* rocket flame: the yellow part grows a pixel every other beat and the orange sliver flips to the other side */
+@keyframes cfy-flicker {
+  0%   { scale: 1 1; }
+  50%  { scale: 1 1.1667; }
+}
+
+@keyframes cfo-flicker {
+  0%   { translate: 0 0; }
+  50%  { translate: -11.25px 0; }
+}
+
+/* Clawd's stride: legs 2 and 4 step, stand, then legs 1 and 3 step, stand. A leg stretches from the hip so it never detaches. */
+@keyframes walk-c-leg-b {
+  0%, 100%  { transform: scaleY(1); }
+  16.667%   { transform: scaleY(0.75); }
+  33.333%   { transform: scaleY(1.25); }
+  50%       { transform: scaleY(1); }
+}
+
+@keyframes walk-c-leg-a {
+  0%, 100%  { transform: scaleY(1); }
+  66.667%   { transform: scaleY(0.75); }
+  83.333%   { transform: scaleY(1.25); }
+}
+
+/* the body rises a half-cell while the feet push down */
+@keyframes walk-c-body {
+  0%, 100%  { transform: translateY(0); }
+  33.333%   { transform: translateY(-3.75px); }
+  50%       { transform: translateY(0); }
+  83.333%   { transform: translateY(-3.75px); }
+}
+
+/* arms follow the legs, relative to the body: up a half-cell while the feet lift, down a half-cell while they step down, rest on each stand */
+@keyframes walk-c-arm {
+  0%, 100%  { transform: translateY(0); }
+  16.667%   { transform: translateY(-3.75px); }
+  33.333%   { transform: translateY(3.75px); }
+  50%       { transform: translateY(0); }
+  66.667%   { transform: translateY(-3.75px); }
+  83.333%   { transform: translateY(3.75px); }
 }

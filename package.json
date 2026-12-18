@@ -1,6 +1,6 @@
 {
   "name": "pixel-pet",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "A tiny pixel-art crab that walks the taskbar on your Windows desktop",
   "main": "main.js",
   "license": "MIT",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "electron .",
+    "lab": "node scripts/lab-server.js",
     "dist": "electron-builder --win nsis && node scripts/postbuild.js"
   },
   "devDependencies": {

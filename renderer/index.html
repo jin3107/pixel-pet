@@ -85,95 +85,156 @@
         <!-- Drawn BEHIND the torso so it can slide out of / back into the body. Side-on laptop, local origin = top-left of the base plate. Closed: base + lid slab (carried / set down).
              Open: lid gone, thin screen leaning away from Clawd, revealed in three steps (scr-a/b/c). -->
         <g id="laptop">
-          <rect x="0" y="0" width="26" height="6" fill="#8E8E8E"/>
-          <rect x="0" y="0" width="26" height="2.5" fill="#5F5F5F"/>
-          <rect class="lid" x="0" y="-2.5" width="26" height="2.5" fill="#A3A3A3"/>
+          <rect x="0" y="0" width="26.25" height="7.5" fill="#8E8E8E"/>
+          <rect x="0" y="0" width="26.25" height="3.75" fill="#5F5F5F"/>
+          <rect class="lid" x="0" y="-3.75" width="26.25" height="3.75" fill="#A3A3A3"/>
           <g class="scr scr-a" fill="#A3A3A3">
-            <rect x="22"   y="-3.5" width="7.5" height="3.5"/><rect x="25.4" y="-7"   width="7.5" height="3.5"/>
+            <rect x="22.5" y="-3.75" width="7.5" height="3.75"/><rect x="26.25" y="-7.5" width="7.5" height="3.75"/>
           </g>
           <g class="scr scr-b" fill="#A3A3A3">
-            <rect x="28.8" y="-10.5" width="7.5" height="3.5"/><rect x="32.2" y="-14" width="7.5" height="3.5"/>
+            <rect x="30" y="-11.25" width="7.5" height="3.75"/><rect x="33.75" y="-15" width="7.5" height="3.75"/>
           </g>
           <g class="scr scr-c" fill="#A3A3A3">
-            <rect x="35.6" y="-17.5" width="7.5" height="3.5"/>
+            <rect x="37.5" y="-18.75" width="7.5" height="3.75"/>
           </g>
         </g>
         <!-- The laptop held high and open (hold phase): base in the hand, screen standing up on the outer end. -->
-        <g id="laptop-hold" fill="#A3A3A3" transform="translate(72 -6)">
-          <rect x="0" y="0" width="16" height="3"/>
-          <rect x="12.5" y="-20" width="3.5" height="20"/>
+        <g id="laptop-hold" fill="#A3A3A3" transform="translate(70 -12.5)">
+          <rect x="0" y="0" width="15" height="3.75"/>
+          <rect x="11.25" y="-18.75" width="3.75" height="18.75"/>
         </g>
-        <rect id="torso" x="10" y="0" width="60" height="40" fill="#D87656"/>
+        <rect id="torso" x="10" y="-5" width="60" height="45" fill="#D87656"/>
         <!-- Seated-coding depth cue: the back side of the torso is a shade darker (shown only while coding). -->
-        <rect id="torso-shade" x="10" y="0" width="15" height="40" fill="#BE684D"/>
+        <rect id="torso-shade" x="10" y="-5" width="15" height="45" fill="#BE684D"/>
         <g id="eyes-n">
-          <rect class="eye" x="17.5" y="6" width="7.5" height="7.5" fill="#000000"/>
-          <rect class="eye" x="55" y="6" width="7.5" height="7.5" fill="#000000"/>
+          <rect class="eye" x="17.5" y="2.5" width="7.5" height="7.5" fill="#000000"/>
+          <rect class="eye" x="55" y="2.5" width="7.5" height="7.5" fill="#000000"/>
         </g>
         <g id="eyes-h" fill="#000000">
-          <rect x="15" y="10" width="4" height="4"/>
-          <rect x="19" y="6" width="4" height="4"/>
-          <rect x="23" y="10" width="4" height="4"/>
-          <rect x="55" y="10" width="4" height="4"/>
-          <rect x="59" y="6" width="4" height="4"/>
-          <rect x="63" y="10" width="4" height="4"/>
+          <!-- happy eyes: a 2x1-cell cap with a 1-cell foot on each side, on the 3.75 half-grid -->
+          <rect x="17.5"  y="2.5"  width="7.5"  height="3.75"/>
+          <rect x="13.75" y="6.25" width="3.75" height="3.75"/>
+          <rect x="25"    y="6.25" width="3.75" height="3.75"/>
+          <rect x="55"    y="2.5"  width="7.5"  height="3.75"/>
+          <rect x="51.25" y="6.25" width="3.75" height="3.75"/>
+          <rect x="62.5"  y="6.25" width="3.75" height="3.75"/>
         </g>
         <g id="eyes-x" fill="#000000">
-          <rect x="16" y="6" width="4" height="4"/>
-          <rect x="16" y="14" width="4" height="4"/>
-          <rect x="22" y="10" width="4" height="4"/>
-          <rect x="60" y="6" width="4" height="4"/>
-          <rect x="60" y="14" width="4" height="4"/>
-          <rect x="54" y="10" width="4" height="4"/>
+          <rect x="17.5" y="-1.25" width="7.5" height="11.25"/>
+          <rect x="55"   y="-1.25" width="7.5" height="11.25"/>
         </g>
-        <!-- Parachute (Clawd): dome canopy kept inside the viewBox (it used to reach y=-70 and got clipped), striped panels,
-             scalloped hem, strings that reach the torso. #parachute grows from the pet's back (staged opening), the inner
-             group only sways. -->
+        <!-- Parachute (Clawd), measured from the real pet: a dome 36 half-cells (135 units) wide, five stripes that converge toward the
+             top, a flat hem, four strings down to the arms (which are held straight up while it is open). #parachute grows from
+             the head (staged opening), the inner group sways. Everything sits on the 3.75 half-cell grid. -->
         <g id="parachute" shape-rendering="crispEdges">
           <g class="chute-body">
-            <rect x="18" y="-54" width="12.8" height="6" fill="#F2D9B8"/>
-            <rect x="30.8" y="-54" width="18.4" height="6" fill="#D87656"/>
-            <rect x="49.2" y="-54" width="12.8" height="6" fill="#F2D9B8"/>
-            <rect x="4" y="-48" width="8.4" height="6" fill="#D87656"/>
-            <rect x="12.4" y="-48" width="18.4" height="6" fill="#F2D9B8"/>
-            <rect x="30.8" y="-48" width="18.4" height="6" fill="#D87656"/>
-            <rect x="49.2" y="-48" width="18.4" height="6" fill="#F2D9B8"/>
-            <rect x="67.6" y="-48" width="8.4" height="6" fill="#D87656"/>
-            <rect x="-6" y="-42" width="18.4" height="6" fill="#D87656"/>
-            <rect x="12.4" y="-42" width="18.4" height="6" fill="#F2D9B8"/>
-            <rect x="30.8" y="-42" width="18.4" height="6" fill="#D87656"/>
-            <rect x="49.2" y="-42" width="18.4" height="6" fill="#F2D9B8"/>
-            <rect x="67.6" y="-42" width="18.4" height="6" fill="#D87656"/>
-            <rect x="-4.5" y="-36" width="15.4" height="4" fill="#D87656"/>
-            <rect x="13.9" y="-36" width="15.4" height="4" fill="#F2D9B8"/>
-            <rect x="32.3" y="-36" width="15.4" height="4" fill="#D87656"/>
-            <rect x="50.7" y="-36" width="15.4" height="4" fill="#F2D9B8"/>
-            <rect x="69.1" y="-36" width="15.4" height="4" fill="#D87656"/>
-            <g>
-            <rect x="-4.4" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="0.6" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="5.6" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="10.6" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="13" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="16" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="19" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="22" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="30.4" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="31.4" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="32.4" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="33.4" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="47.8" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="46.8" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="45.8" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="44.8" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="65.2" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="62.2" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="59.2" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="56.2" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="82.6" y="-32" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="77.6" y="-24.25" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="72.6" y="-16.5" width="1.8" height="8.25" fill="#7B7B84"/>
-            <rect x="67.6" y="-8.75" width="1.8" height="8.25" fill="#7B7B84"/>
+            <g class="chute-dome">
+              <rect x="21.25" y="-106.25" width="7.5" height="3.75" fill="#C4603E"/>
+              <rect x="28.75" y="-106.25" width="7.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="36.25" y="-106.25" width="7.5" height="3.75" fill="#C4603E"/>
+              <rect x="43.75" y="-106.25" width="7.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="51.25" y="-106.25" width="7.5" height="3.75" fill="#C4603E"/>
+              <rect x="6.25" y="-102.5" width="11.25" height="3.75" fill="#C4603E"/>
+              <rect x="17.5" y="-102.5" width="15.0" height="3.75" fill="#EAD9BD"/>
+              <rect x="32.5" y="-102.5" width="15.0" height="3.75" fill="#C4603E"/>
+              <rect x="47.5" y="-102.5" width="15.0" height="3.75" fill="#EAD9BD"/>
+              <rect x="62.5" y="-102.5" width="11.25" height="3.75" fill="#C4603E"/>
+              <rect x="-1.25" y="-98.75" width="15.0" height="3.75" fill="#C4603E"/>
+              <rect x="13.75" y="-98.75" width="18.75" height="3.75" fill="#EAD9BD"/>
+              <rect x="32.5" y="-98.75" width="15.0" height="3.75" fill="#C4603E"/>
+              <rect x="47.5" y="-98.75" width="18.75" height="3.75" fill="#EAD9BD"/>
+              <rect x="66.25" y="-98.75" width="15.0" height="3.75" fill="#C4603E"/>
+              <rect x="-8.75" y="-95.0" width="18.75" height="3.75" fill="#C4603E"/>
+              <rect x="10.0" y="-95.0" width="18.75" height="3.75" fill="#EAD9BD"/>
+              <rect x="28.75" y="-95.0" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="51.25" y="-95.0" width="18.75" height="3.75" fill="#EAD9BD"/>
+              <rect x="70.0" y="-95.0" width="18.75" height="3.75" fill="#C4603E"/>
+              <rect x="-12.5" y="-91.25" width="18.75" height="3.75" fill="#C4603E"/>
+              <rect x="6.25" y="-91.25" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="28.75" y="-91.25" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="51.25" y="-91.25" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="73.75" y="-91.25" width="18.75" height="3.75" fill="#C4603E"/>
+              <rect x="-16.25" y="-87.5" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="6.25" y="-87.5" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="28.75" y="-87.5" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="51.25" y="-87.5" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="73.75" y="-87.5" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="-20.0" y="-83.75" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="2.5" y="-83.75" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-83.75" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-83.75" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="77.5" y="-83.75" width="22.5" height="3.75" fill="#C4603E"/>
+              <rect x="-23.75" y="-80.0" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="2.5" y="-80.0" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-80.0" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-80.0" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="77.5" y="-80.0" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-23.75" y="-76.25" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="2.5" y="-76.25" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-76.25" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-76.25" width="22.5" height="3.75" fill="#EAD9BD"/>
+              <rect x="77.5" y="-76.25" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-27.5" y="-72.5" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-1.25" y="-72.5" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-72.5" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-72.5" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="81.25" y="-72.5" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-27.5" y="-68.75" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-1.25" y="-68.75" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-68.75" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-68.75" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="81.25" y="-68.75" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-27.5" y="-65.0" width="26.25" height="3.75" fill="#C4603E"/>
+              <rect x="-1.25" y="-65.0" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="25.0" y="-65.0" width="30.0" height="3.75" fill="#C4603E"/>
+              <rect x="55.0" y="-65.0" width="26.25" height="3.75" fill="#EAD9BD"/>
+              <rect x="81.25" y="-65.0" width="26.25" height="3.75" fill="#C4603E"/>
+            </g>
+            <g class="chute-strings">
+              <rect x="-23.75" y="-61.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-20.0" y="-57.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-20.0" y="-53.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-16.25" y="-50.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-16.25" y="-46.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-12.5" y="-42.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-12.5" y="-38.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-8.75" y="-35.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-8.75" y="-31.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-5.0" y="-27.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="-5.0" y="-23.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="17.5" y="-61.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="17.5" y="-57.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="17.5" y="-53.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="13.75" y="-50.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="13.75" y="-46.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="13.75" y="-42.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="10.0" y="-38.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="10.0" y="-35.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="10.0" y="-31.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="10.0" y="-27.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="6.25" y="-23.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="62.5" y="-61.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="62.5" y="-57.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="62.5" y="-53.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="62.5" y="-50.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="66.25" y="-46.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="66.25" y="-42.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="66.25" y="-38.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="70.0" y="-35.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="70.0" y="-31.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="70.0" y="-27.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="70.0" y="-23.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="100.0" y="-61.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="100.0" y="-57.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="96.25" y="-53.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="96.25" y="-50.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="92.5" y="-46.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="92.5" y="-42.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="88.75" y="-38.75" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="88.75" y="-35.0" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="85.0" y="-31.25" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="85.0" y="-27.5" width="3.75" height="3.75" fill="#77777C"/>
+              <rect x="81.25" y="-23.75" width="3.75" height="3.75" fill="#77777C"/>
             </g>
           </g>
         </g>
@@ -184,18 +245,11 @@
           <rect class="leg leg-a" x="47.5" y="40" width="7.5" height="15"/>
           <rect class="leg leg-b" x="62.5" y="40" width="7.5" height="15"/>
         </g>
-        <!-- Held by the scruff: each leg is an upper part under the torso plus a foot that swings, so the legs stay attached. -->
-        <g id="hang-legs" fill="#D87656" shape-rendering="crispEdges">
-          <rect x="10"   y="40" width="7.5" height="8"/><rect class="hf hf-a" x="10"   y="48" width="7.5" height="7"/>
-          <rect x="25"   y="40" width="7.5" height="8"/><rect class="hf hf-b" x="25"   y="48" width="7.5" height="7"/>
-          <rect x="47.5" y="40" width="7.5" height="8"/><rect class="hf hf-a" x="47.5" y="48" width="7.5" height="7"/>
-          <rect x="62.5" y="40" width="7.5" height="8"/><rect class="hf hf-b" x="62.5" y="48" width="7.5" height="7"/>
-        </g>
         <g id="sit-legs" fill="#D87656">
-          <rect x="10"   y="40" width="7.5" height="5"/><rect x="6"    y="44.5" width="7.5" height="6.5"/>
-          <rect x="25"   y="40" width="7.5" height="5"/><rect x="21"   y="44.5" width="7.5" height="6.5"/>
-          <rect x="47.5" y="40" width="7.5" height="5"/><rect x="43.5" y="44.5" width="7.5" height="6.5"/>
-          <rect x="62.5" y="40" width="7.5" height="5"/><rect x="58.5" y="44.5" width="7.5" height="6.5"/>
+          <rect x="10"   y="40" width="7.5" height="3.75"/><rect x="6.25"  y="43.75" width="11.25" height="7.5"/>
+          <rect x="25"   y="40" width="7.5" height="3.75"/><rect x="21.25" y="43.75" width="11.25" height="7.5"/>
+          <rect x="47.5" y="40" width="7.5" height="3.75"/><rect x="43.75" y="43.75" width="11.25" height="7.5"/>
+          <rect x="62.5" y="40" width="7.5" height="3.75"/><rect x="58.75" y="43.75" width="11.25" height="7.5"/>
         </g>
         <!-- Juggling ball, centred on its own origin so CSS can place it by centre (translate). 9x9 pixel grid: round outline,
              a big black centre with patches touching the rim, and a grey shade on the lower right so it reads as round. -->
@@ -261,8 +315,14 @@
           <rect x="70" y="32" width="16" height="6" fill="#1F1F24"/>
           <rect x="75" y="33.5" width="6" height="3" fill="#8A8A92"/>
         </g>
-        <rect class="arm arm-l" x="-5" y="14" width="15" height="13" fill="#D87656"/>
-        <rect class="arm arm-r" x="70" y="14" width="15" height="13" fill="#D87656"/>
+        <rect class="arm arm-l" x="-5" y="10" width="15" height="15" fill="#D87656"/>
+        <rect class="arm arm-r" x="70" y="10" width="15" height="15" fill="#D87656"/>
+        <!-- Held: the outer end of each arm bends up (a Y shape), two cells above the arm, shown in beats with the struggle. -->
+        <!-- Raised arms (open parachute, relaxed after landing) are 3 cells tall: the arm itself moved up, this fills the third cell. -->
+        <g id="arm-ext" fill="#D87656" shape-rendering="crispEdges">
+          <rect x="-5" y="-5" width="15" height="7.5"/>
+          <rect x="70" y="-5" width="15" height="7.5"/>
+        </g>
         <!-- Headphones (Clawd): the band arcs OVER the head (it used to sit on the head like a cap), side posts run down to
              two cups. Each cup is a dark shell with a mint pad on the side that touches the head. -->
         <g id="headphones" shape-rendering="crispEdges">
@@ -654,11 +714,79 @@
     </g>
   </script>
 
+  <!-- ═══════════════════════════════════════════════════════
+       ROCKET PACK (shared by every model). pet.js inserts it behind the sprite. Pods are plain grey rects, flames
+       are two stacked rects that flicker in whole steps, puffs drift backwards (left of the facing-right sprite).
+       Cat/sheep carry one pod on the back; Clawd carries one on each side (see the model rules in states.css).
+  ═══════════════════════════════════════════════════════ -->
+  <script type="text/svg-template" id="tpl-rocket">
+    <g id="rocket" shape-rendering="crispEdges">
+      <g class="pod pod-back">
+        <rect x="2.5" y="20" width="7.5" height="33" fill="#8C8C8C"/>
+        <rect x="2.5" y="20" width="7.5" height="5" fill="#B8B8B8"/>
+        <rect x="2.5" y="50" width="7.5" height="5" fill="#5E5E5E"/>
+        <g class="flame">
+          <rect x="2.5" y="55" width="7.5" height="7" fill="#E8742A"/>
+          <rect x="5" y="55" width="2.5" height="4" fill="#F5C542"/>
+        </g>
+      </g>
+      <g class="pod pod-front">
+        <rect x="2.5" y="20" width="7.5" height="33" fill="#8C8C8C"/>
+        <rect x="2.5" y="20" width="7.5" height="5" fill="#B8B8B8"/>
+        <rect x="2.5" y="50" width="7.5" height="5" fill="#5E5E5E"/>
+        <g class="flame">
+          <rect x="2.5" y="55" width="7.5" height="7" fill="#E8742A"/>
+          <rect x="5" y="55" width="2.5" height="4" fill="#F5C542"/>
+        </g>
+      </g>
+<rect class="puff puff-1" x="-4" y="50" width="5" height="5" fill="#9A9A9A"/>
+      <rect class="puff puff-2" x="-4" y="50" width="5" height="5" fill="#9A9A9A"/>
+      <rect class="puff puff-3" x="-4" y="50" width="5" height="5" fill="#9A9A9A"/>
+      <rect class="puff puff-4" x="-4" y="50" width="5" height="5" fill="#9A9A9A"/>
+    </g>
+      <!-- Clawd's own rocket (measured): two 2-cell-wide pods in the arm columns, from just above the torso down to the legs, a small
+           flame under each, grey puffs falling away. Cat/sheep keep the single back pod above. -->
+      <g id="rocket-c" shape-rendering="crispEdges">
+        <!-- Measured from the real pet: each pod is 4 px wide, 1 px outside the arm column: a red cap, 11 grey rows with a dark
+             outer edge, a dark nozzle, then a yellow flame (2 px wide, 6-8 px long) with an orange sliver that flips sides. -->
+        <g class="cpod">
+          <rect x="-8.75" y="-12.5" width="15" height="3.75" fill="#C6613F"/>
+          <rect x="-8.75" y="-8.75" width="15" height="41.25" fill="#8B8B8B"/>
+          <rect x="-8.75" y="-8.75" width="3.75" height="41.25" fill="#5F5E5A"/>
+          <rect x="-5" y="32.5" width="7.5" height="3.75" fill="#5F5E5A"/>
+          <rect class="cfy" x="-5" y="36.25" width="7.5" height="22.5" fill="#F2B84B"/>
+          <rect class="cfo" x="2.5" y="36.25" width="3.75" height="11.25" fill="#E8743B"/>
+          <rect class="cpuff cpuff-1" x="-5" y="60" width="3.75" height="3.75" fill="#8B8B8B"/>
+          <rect class="cpuff cpuff-2" x="-5" y="60" width="3.75" height="3.75" fill="#8B8B8B"/>
+        </g>
+        <g class="cpod">
+          <rect x="73.75" y="-12.5" width="15" height="3.75" fill="#C6613F"/>
+          <rect x="73.75" y="-8.75" width="15" height="41.25" fill="#8B8B8B"/>
+          <rect x="85" y="-8.75" width="3.75" height="41.25" fill="#5F5E5A"/>
+          <rect x="77.5" y="32.5" width="7.5" height="3.75" fill="#5F5E5A"/>
+          <rect class="cfy" x="77.5" y="36.25" width="7.5" height="22.5" fill="#F2B84B"/>
+          <rect class="cfo" x="85" y="36.25" width="3.75" height="11.25" fill="#E8743B"/>
+          <rect class="cpuff cpuff-1" x="77.5" y="60" width="3.75" height="3.75" fill="#8B8B8B"/>
+          <rect class="cpuff cpuff-2" x="77.5" y="60" width="3.75" height="3.75" fill="#8B8B8B"/>
+        </g>
+      </g>
+      <!-- Landing dust (Clawd): four grey cells that pop out beside the feet while the pet is squashed. -->
+      <g id="dust" fill="#8E8E92" shape-rendering="crispEdges">
+        <rect x="-11.25" y="43.75" width="7.5" height="7.5"/>
+        <rect x="3.75" y="48.75" width="7.5" height="7.5"/>
+        <rect x="68.75" y="48.75" width="7.5" height="7.5"/>
+        <rect x="83.75" y="43.75" width="7.5" height="7.5"/>
+      </g>
+  </script>
+
   <!-- ── Live SVG (populated by pet.js) ── -->
   <div id="stage">
-    <svg id="creature" width="100" height="65" viewBox="-52 -54 184 120" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg id="creature" width="65" height="42" viewBox="-52 -54 184 120" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
 
+  <script src="clips.js"></script>
+  <script src="pixel.js"></script>
+  <script src="pose.js"></script>
   <script src="pet.js"></script>
 </body>
 </html>
