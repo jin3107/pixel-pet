@@ -79,29 +79,30 @@
   50%  { transform: translateY(3.75px); }
 }
 
-/* coffee: cup offsets are relative to the cup's resting spot (x 74..86 + handle to 90, y 7..17) */
+/* coffee: cup offsets are relative to the cup's resting spot (held out on the right hand); all whole pixels */
 @keyframes cup-lift {
-  0%   { translate: -1px 28px; }
-  33%  { translate: -1px 17px; }
-  66%  { translate: -1px 9px; }
-  100% { translate: -1px 5px; }
+  0%   { translate: 0 22.5px; }
+  33%  { translate: 0 15px; }
+  66%  { translate: 0 7.5px; }
+  100% { translate: 0 0; }
 }
 
+/* two sips: across to the face, drink, back a little, drink again, out */
 @keyframes cup-sip {
-  0% { translate: -1px 5px; }
-  24% { translate: -17px -2px; }
-  30% { translate: -34px 6px; }
-  56% { translate: -17px -2px; }
-  62% { translate: -1px 5px; }
-  72% { translate: -17px -2px; }
-  78% { translate: -34px 6px; }
-  86% { translate: -17px -2px; }
-  92% { translate: -1px 5px; }
+  0%  { translate: 0 0; }
+  24% { translate: -22.5px 3.75px; }
+  30% { translate: -45px 7.5px; }
+  56% { translate: -22.5px 3.75px; }
+  62% { translate: 0 0; }
+  72% { translate: -22.5px 3.75px; }
+  78% { translate: -45px 7.5px; }
+  86% { translate: -22.5px 3.75px; }
+  92% { translate: 0 0; }
 }
 
 @keyframes steam-rise {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-2.5px); }
+  50%      { transform: translateY(-3.75px); }
 }
 
 @keyframes hop {
@@ -226,15 +227,15 @@
 /* the arm keeps its normal length (15) the whole way: it carries the cup in an arc to the mouth. It is a shade darker
    while it lies over the torso so it reads as an arm in front of the body (same colour would melt into it) */
 @keyframes arm-sip {
-  0% { x: 70px; y: 22px; width: 15px; height: 9px; fill: #D87656; }
-  24% { x: 69px; y: 12px; width: 15px; height: 9px; fill: #C96E4F; }
-  30% { x: 56px; y: 17px; width: 15px; height: 9px; fill: #C96E4F; }
-  56% { x: 69px; y: 12px; width: 15px; height: 9px; fill: #C96E4F; }
-  62% { x: 70px; y: 22px; width: 15px; height: 9px; fill: #D87656; }
-  72% { x: 69px; y: 12px; width: 15px; height: 9px; fill: #C96E4F; }
-  78% { x: 56px; y: 17px; width: 15px; height: 9px; fill: #C96E4F; }
-  86% { x: 69px; y: 12px; width: 15px; height: 9px; fill: #C96E4F; }
-  92% { x: 70px; y: 22px; width: 15px; height: 9px; fill: #D87656; }
+  0% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
+  24% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
+  30% { x: 47.5px; y: 25px; width: 22.5px; height: 7.5px; fill: #C96E4F; }
+  56% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
+  62% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
+  72% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
+  78% { x: 47.5px; y: 25px; width: 22.5px; height: 7.5px; fill: #C96E4F; }
+  86% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
+  92% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
 }
 
 /* ── music: the pet nods UP from standing height; the desk (inside the bobbing group) gets the exact opposite so it stays
@@ -431,34 +432,25 @@
   50%  { translate: -11.25px 0; }
 }
 
-/* Clawd's stride: legs 2 and 4 step, stand, then legs 1 and 3 step, stand. A leg stretches from the hip so it never detaches. */
+/* Clawd's stride: legs 2 and 4 lift, all four stand, legs 1 and 3 lift, all four stand. While a pair is in the air the body
+   rises one pixel: the lifted feet clear the ground by two, the standing legs stretch from the hip to stay on it. */
 @keyframes walk-c-leg-b {
-  0%, 100%  { transform: scaleY(1); }
-  16.667%   { transform: scaleY(0.75); }
-  33.333%   { transform: scaleY(1.25); }
-  50%       { transform: scaleY(1); }
+  0%   { transform: scaleY(0.75); }
+  25%  { transform: scaleY(1); }
+  50%  { transform: scaleY(1.25); }
+  75%  { transform: scaleY(1); }
 }
 
 @keyframes walk-c-leg-a {
-  0%, 100%  { transform: scaleY(1); }
-  66.667%   { transform: scaleY(0.75); }
-  83.333%   { transform: scaleY(1.25); }
+  0%   { transform: scaleY(1.25); }
+  25%  { transform: scaleY(1); }
+  50%  { transform: scaleY(0.75); }
+  75%  { transform: scaleY(1); }
 }
 
-/* the body rises a half-cell while the feet push down */
 @keyframes walk-c-body {
-  0%, 100%  { transform: translateY(0); }
-  33.333%   { transform: translateY(-3.75px); }
-  50%       { transform: translateY(0); }
-  83.333%   { transform: translateY(-3.75px); }
-}
-
-/* arms follow the legs, relative to the body: up a half-cell while the feet lift, down a half-cell while they step down, rest on each stand */
-@keyframes walk-c-arm {
-  0%, 100%  { transform: translateY(0); }
-  16.667%   { transform: translateY(-3.75px); }
-  33.333%   { transform: translateY(3.75px); }
-  50%       { transform: translateY(0); }
-  66.667%   { transform: translateY(-3.75px); }
-  83.333%   { transform: translateY(3.75px); }
+  0%   { transform: translateY(-3.75px); }
+  25%  { transform: translateY(0); }
+  50%  { transform: translateY(-3.75px); }
+  75%  { transform: translateY(0); }
 }

@@ -18,9 +18,9 @@ body.walk .arm-r {
   animation: arm-flap-r 0.24s steps(1) infinite;
 }
 
-/* Clawd's stride (see walk-c-* keyframes): one 0.6s cycle of six beats. */
+/* Clawd's stride (see walk-c-* keyframes). The arms ride on the body, so they go up and down with each step. */
 body.model-clawd.walk #bob-group {
-  animation: walk-c-body 0.6s steps(1) infinite;
+  animation: walk-c-body 0.56s steps(1) infinite;
 }
 
 body.model-clawd.walk .leg-a,
@@ -30,16 +30,16 @@ body.model-clawd.walk .leg-b {
 }
 
 body.model-clawd.walk .leg-a {
-  animation: walk-c-leg-a 0.6s steps(1) infinite;
+  animation: walk-c-leg-a 0.56s steps(1) infinite;
 }
 
 body.model-clawd.walk .leg-b {
-  animation: walk-c-leg-b 0.6s steps(1) infinite;
+  animation: walk-c-leg-b 0.56s steps(1) infinite;
 }
 
 body.model-clawd.walk .arm-l,
 body.model-clawd.walk .arm-r {
-  animation: walk-c-arm 0.6s steps(1) infinite;
+  animation: none;
 }
 
 body.idle #bob-group {
@@ -366,9 +366,9 @@ body.soccer #eyes-n {
    sip. lift: the cup rises into the hand;  sip: out, to the face, out, a short second sip. */
 body.coffee .arm-r {
   x: 70px;
-  y: 22px;
+  y: 17.5px;
   width: 15px;
-  height: 9px;
+  height: 7.5px;
 }
 
 body.coffee #cup {
