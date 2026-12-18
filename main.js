@@ -19,13 +19,23 @@ app.commandLine.appendSwitch('in-process-gpu');
 app.commandLine.appendSwitch('renderer-process-limit', '1');
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=48');
 
-const PET_W = 100;
-const PET_H = 68;
+const PET_W = 66;
+const PET_H = 66; // sprite is bottom-aligned; the height above the pet is headroom for the open parachute (it reaches ~160 units up)
+const PET_BODY_H = 42; // the part of the window the pet itself fills (dodging only reacts to the cursor there, not in the empty headroom)
 // Transparent rows under each sprite's feet inside the 68px window; the pad pushes the window below the work area
 // so the feet land on the taskbar edge. All three sprites stand on y=55 of the same viewBox, so the pad is shared.
 const GROUND_PAD_BY_MODEL = { clawd: 4, cat: 4, sheep: 4 };
 const WALK_SPEED = 1.6;
 const SURF_SPEED = 4.5;
+const ROCKET_CHANCE = 0.2;   // share of releases that launch the rocket pack
+const ROCKET_SPEED = 10;     // px per tick
+const ROCKET_WARMUP = 8;     // ticks of ignition before lift-off
+// Landing timings measured from the real pet (12 beats a second, one tick here is 30 ms): a rocket lands with a 2-beat squash,
+// a parachute with 4 (squash, then wide eyes while the canopy settles); both then relax for 5 beats.
+const LAND_FRAMES_ROCKET = 6;
+const LAND_FRAMES_CHUTE = 11;
+const RELAX_FRAMES = 14;
+const ROCKET_MIN_DIST = 250; // random destination is at least this far from the release point
 const CLIMB_SPEED = 1.2;
 const CLIMB_H = 90;
 const AFK_MS = 12000;
@@ -40,7 +50,7 @@ const SETTINGS_H = 620;
 const MODEL_PICKER_W = 500;
 const MODEL_PICKER_H = 490;
 const BUBBLE_W = 220;
-const HEAD_ANCHOR_Y = 18;
+const HEAD_ANCHOR_Y = 33; // head position inside the window (the sprite is bottom-aligned, so it moved down with PET_H)
 
 const FAST_MS = 30;
 const SLOW_MS = 150;
@@ -61,6 +71,11 @@ let codePhase = 'prep';
 let coffeePhase = 'lift';
 let fallChute = false;
 let fallScared = false;
+let landChute = false; // the soft landing in progress came from a parachute (collapsing canopy, longer squash)
+let fallSoft = false; // this fall ends in a soft landing (parachute or rocket): squash, then relax
+let rocketX = 0;
+let rocketY = 0;
+let rocketWarm = 0;
 let lastX = -1;
 let lastY = -1;
 let lastSentState = null;
@@ -354,7 +369,7 @@ function tick() {
 
   if (!dragging && !patting && !fleeing && DODGEABLE.has(state) &&
       cur.x > currentX - DODGE_MARGIN && cur.x < currentX + PET_W + DODGE_MARGIN &&
-      cur.y > currentY - DODGE_MARGIN && cur.y < currentY + PET_H + DODGE_MARGIN) {
+      cur.y > currentY + PET_H - PET_BODY_H - DODGE_MARGIN && cur.y < currentY + PET_H + DODGE_MARGIN) {
     const away = cur.x < currentX + PET_W / 2 ? 1 : -1;
     targetX = clampX(currentX + away * DODGE_DIST);
     state = 'walk';
@@ -367,8 +382,8 @@ function tick() {
     currentY = cur.y - dragOffY;
   } else if (state === 'fall') {
     if (fallChute) {
-      vy += 0.15;
-      if (vy > 1.6) vy = 1.6;
+      vy += 0.25;
+      if (vy > 2.6) vy = 2.6;
     } else {
       vy += 0.9;
     }
@@ -377,7 +392,33 @@ function tick() {
     if (currentY >= by) {
       currentY = by;
       if (vy > 5) vy = -vy * 0.35;
-      else startIdle();
+      else if (fallSoft) {
+        state = 'land';
+        landChute = fallChute;
+        frames = landChute ? LAND_FRAMES_CHUTE : LAND_FRAMES_ROCKET;
+      } else startIdle();
+    }
+  } else if (state === 'rocket') {
+    if (rocketWarm > 0) {
+      rocketWarm--;
+    } else {
+      const dx = rocketX - currentX;
+      const dy = rocketY - currentY;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= ROCKET_SPEED) {
+        // Out of fuel: drop from wherever it landed on the random target, sometimes under the parachute.
+        currentX = rocketX;
+        currentY = rocketY;
+        vy = 0;
+        state = 'fall';
+        fallChute = Math.random() < 0.5;
+        fallScared = false;
+        fallSoft = true;
+      } else {
+        facing = dx >= 0 ? 1 : -1;
+        currentX += (dx / dist) * ROCKET_SPEED;
+        currentY += (dy / dist) * ROCKET_SPEED;
+      }
     }
   } else if (patting && ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'pat'].includes(state)) {
     state = 'pat';
@@ -428,6 +469,9 @@ function tick() {
       else if (state === 'code' && CODE_NEXT[codePhase]) {
         codePhase = CODE_NEXT[codePhase];
         frames = codePhaseFrames(codePhase);
+      } else if (state === 'land') {
+        state = 'relax';
+        frames = RELAX_FRAMES;
       } else if (state === 'coffee' && coffeePhase === 'lift') {
         coffeePhase = 'sip';
         frames = 200 + Math.random() * 150;
@@ -455,6 +499,7 @@ function tick() {
     state === 'code' ? `code-${codePhase}` :
     state === 'coffee' ? `coffee-${coffeePhase}` :
     state === 'fall' ? `fall${fallChute ? '-chute' : ''}${fallScared ? '-scared' : ''}` :
+    state === 'land' || state === 'relax' ? `${state}${landChute ? '-chute' : ''}` :
     state;
   if (sentState !== lastSentState || facing !== lastSentFacing || careBubbleActive !== lastSentCareMsg) {
     // The frame can be mid-reload (model switch) or gone (quit); skip and retry on the next tick instead of throwing.
@@ -499,10 +544,28 @@ ipcMain.on('pet-drag-end', () => {
   if (!dragging) return;
   dragging = false;
   vy = 0;
+  if (Math.random() < ROCKET_CHANCE) {
+    launchRocket();
+    return;
+  }
   state = 'fall';
   fallChute = Math.random() < 0.35;
   fallScared = Math.random() < 0.5;
+  fallSoft = fallChute;
 });
+
+// Random point anywhere on the work area (at least ROCKET_MIN_DIST away), then the pet falls from there.
+function launchRocket() {
+  const wa = workArea();
+  const maxY = baseY();
+  let tries = 0;
+  do {
+    rocketX = wa.x + Math.random() * (wa.width - PET_W);
+    rocketY = wa.y + Math.random() * (maxY - wa.y);
+  } while (Math.hypot(rocketX - currentX, rocketY - currentY) < ROCKET_MIN_DIST && ++tries < 20);
+  rocketWarm = ROCKET_WARMUP;
+  state = 'rocket';
+}
 
 ipcMain.on('pet-pat', (_e, on) => {
   if (!dragging) patting = on;
@@ -520,7 +583,7 @@ function scheduleCareMessage() {
 
 // Returns true if the bubble was shown (the pet may be busy falling/climbing/being dragged).
 function showCareMessage(text) {
-  if (!win || win.isDestroyed() || dragging || state === 'fall' || state === 'climb') return false;
+  if (!win || win.isDestroyed() || dragging || state === 'fall' || state === 'rocket' || state === 'land' || state === 'climb') return false;
   const msg = text || CARE_MESSAGES[Math.floor(Math.random() * CARE_MESSAGES.length)];
   state = 'think';
   frames = Math.max(200, Math.min(360, msg.length * 9));

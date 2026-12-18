@@ -18,6 +18,30 @@ body.walk .arm-r {
   animation: arm-flap-r 0.24s steps(1) infinite;
 }
 
+/* Clawd's stride (see walk-c-* keyframes). The arms ride on the body, so they go up and down with each step. */
+body.model-clawd.walk #bob-group {
+  animation: walk-c-body 0.56s steps(1) infinite;
+}
+
+body.model-clawd.walk .leg-a,
+body.model-clawd.walk .leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+body.model-clawd.walk .leg-a {
+  animation: walk-c-leg-a 0.56s steps(1) infinite;
+}
+
+body.model-clawd.walk .leg-b {
+  animation: walk-c-leg-b 0.56s steps(1) infinite;
+}
+
+body.model-clawd.walk .arm-l,
+body.model-clawd.walk .arm-r {
+  animation: none;
+}
+
 body.idle #bob-group {
   animation: breathe 2.4s ease-in-out infinite;
 }
@@ -36,6 +60,11 @@ body.surf #board,
 body.surf #sea-back,
 body.surf #sea-front {
   display: inline;
+}
+
+/* Clawd's surf scene reaches below the ground line (the window edge); raise all of it two cells so the board shows whole. */
+body.model-clawd.surf #flip-group {
+  translate: 0 -7.5px;
 }
 
 body.surf .wave-back {
@@ -126,25 +155,26 @@ body.code .arm {
    bump; the back arm keeps its normal size. Phases below override the front arm. */
 body.code .arm-r {
   x: 70px;
-  y: 26px;
-  width: 9px;
-  height: 9px;
+  y: 25px;
+  width: 7.5px;
+  height: 7.5px;
 }
 
 body.cp-prep #eyes-n .eye:first-child {
   scale: 1 0.25;
 }
 
-body.cp-raise .arm-r { y: 3px;  width: 10px; height: 15px; }
-body.cp-hold  .arm-r { y: -8px; width: 16px; height: 10px; }
-body.cp-swing .arm-r { y: 20px; width: 14px; height: 8px; }
-body.cp-land  .arm-r { y: 28px; width: 13px; height: 12px; }
-body.cp-carry .arm-r { y: 18px; width: 16px; height: 13px; }
-body.cp-relax .arm-r { y: 22px; width: 12px; height: 11px; }
+/* every size below is a multiple of the 3.75 half-cell and every edge lands on the grid (x, y = 2.5 + 3.75k) */
+body.cp-raise .arm-r { y: 2.5px;    width: 7.5px;   height: 15px; }
+body.cp-hold  .arm-r { y: -8.75px;  width: 15px;    height: 7.5px; }
+body.cp-swing .arm-r { y: 21.25px;  width: 15px;    height: 7.5px; }
+body.cp-land  .arm-r { y: 28.75px;  width: 15px;    height: 11.25px; }
+body.cp-carry .arm-r { y: 17.5px;   width: 15px;    height: 11.25px; }
+body.cp-relax .arm-r { y: 21.25px;  width: 11.25px; height: 11.25px; }
 
 /* "ears": both arms straight up on the top corners */
-body.cp-ears .arm-l { x: 10px; y: -11px; width: 15px; height: 11px; }
-body.cp-ears .arm-r { x: 55px; y: -11px; width: 15px; height: 11px; }
+body.cp-ears .arm-l { x: 10px; y: -12.5px; width: 15px; height: 11.25px; }
+body.cp-ears .arm-r { x: 55px; y: -12.5px; width: 15px; height: 11.25px; }
 
 /* ── laptop ── default spot is the ground in front; only the carried poses move it */
 #laptop,
@@ -153,7 +183,7 @@ body.cp-ears .arm-r { x: 55px; y: -11px; width: 15px; height: 11px; }
 }
 
 #laptop {
-  transform: translate(72px, 45px);
+  transform: translate(70px, 47.5px);
 }
 
 body.cp-hold #laptop-hold {
@@ -167,9 +197,9 @@ body.cs-open #laptop {
   display: inline;
 }
 
-body.cp-raise #laptop { transform: translate(74px, -5px); }
-body.cp-swing #laptop { transform: translate(82px, 22px); }
-body.cp-carry #laptop { transform: translate(78px, 22px); }
+body.cp-raise #laptop { transform: translate(73.75px, -5px); }
+body.cp-swing #laptop { transform: translate(81.25px, 21.25px); }
+body.cp-carry #laptop { transform: translate(77.5px, 21.25px); }
 
 #laptop .lid,
 #laptop .scr {
@@ -219,11 +249,11 @@ body.cp-ears #torso-shade {
 }
 
 body.cs-look #eyes-n .eye:first-child {
-  translate: 15px 3px;
+  translate: 15px 3.75px;
 }
 
 body.cs-look #eyes-n .eye:last-child {
-  translate: 7.5px 3px;
+  translate: 7.5px 3.75px;
 }
 
 /* seated at the laptop both arms are on its side, like the real sprite: the far arm is a darker block that runs the
@@ -231,33 +261,33 @@ body.cs-look #eyes-n .eye:last-child {
    overlaps the near arm the pair stays one cluster while both hands tap. */
 body.cs-seated .arm-l {
   x: 70px;
-  y: 17px;
-  width: 17.5px;
-  height: 26px;
+  y: 17.5px;
+  width: 18.75px;
+  height: 26.25px;
   fill: #BE684D;
 }
 
 body.cs-seated .arm-r {
-  y: 24px;
+  y: 25px;
   width: 15px;
-  height: 21px;
+  height: 22.5px;
 }
 
 /* sit / up: the near arm is still bent up at the front instead of reaching the keys, and the far arm is not a dark
    block yet: it tucks into the torso (same colour, so it disappears) */
 body.cp-sit .arm-r,
 body.cp-up .arm-r {
-  y: 8px;
-  width: 10px;
-  height: 12px;
+  y: 6.25px;
+  width: 7.5px;
+  height: 11.25px;
 }
 
 body.cp-sit .arm-l,
 body.cp-up .arm-l {
-  x: 20px;
-  y: 17px;
+  x: 17.5px;
+  y: 17.5px;
   width: 15px;
-  height: 20px;
+  height: 18.75px;
   fill: #D87656;
 }
 
@@ -336,9 +366,9 @@ body.soccer #eyes-n {
    sip. lift: the cup rises into the hand;  sip: out, to the face, out, a short second sip. */
 body.coffee .arm-r {
   x: 70px;
-  y: 22px;
+  y: 17.5px;
   width: 15px;
-  height: 9px;
+  height: 7.5px;
 }
 
 body.coffee #cup {
@@ -429,22 +459,29 @@ body.fall.chute .arm-r {
   rotate: 0deg;
 }
 
-/* Clawd held in the air: the straight legs give way to hanging legs (upper part fixed, feet swing in whole-pixel steps)
-   so nothing floats away from the torso */
-body.model-clawd.held .leg {
+/* Clawd under an open parachute (measured from the real pet): both arms stand straight up holding the strings, and the eyes
+   close into happy arcs. */
+body.model-clawd.fall.chute .arm-l,
+body.model-clawd.fall.chute .arm-r {
+  translate: 0 -30px;
+}
+
+body.model-clawd.fall.chute #eyes-n,
+body.model-clawd.fall.chute #eyes-x {
   display: none;
 }
 
-body.model-clawd.held #hang-legs {
+body.model-clawd.fall.chute #eyes-h {
   display: inline;
 }
 
-body.model-clawd.held .hf-a {
-  animation: hang-foot-a 0.8s steps(1) infinite;
+/* Clawd held in the air is drawn by pose.js (it follows the pointer), in place of the standing sprite. */
+body.model-clawd.held #bob-group {
+  display: none;
 }
 
-body.model-clawd.held .hf-b {
-  animation: hang-foot-b 0.8s steps(1) infinite;
+body.model-clawd.held #pose {
+  display: inline;
 }
 
 /* The parachute (every model) opens in stages after a short free fall, then bobs side to side in whole pixels. Each
@@ -457,6 +494,81 @@ body.fall.chute #parachute {
 body.fall.chute .chute-body {
   animation: chute-bob 1.2s steps(1) 0.7s infinite;
 }
+
+/* Clawd's chute opens in 3 beats of 1/12 s (scale .25 / .55 / 1.08, then 1), the dome growing up from its hem and the strings
+   spreading from the hands; the legs then swap lengths every 1/3 s. Hem y = -61.25, hands y = -21.25. */
+body.model-clawd.fall.chute #parachute {
+  animation: none;
+}
+
+body.model-clawd.fall.chute .chute-dome {
+  transform-origin: 40px -61.25px;
+  animation: chute-open 0.25s steps(1) 0.2s both;
+}
+
+body.model-clawd.fall.chute .chute-strings {
+  transform-origin: 40px -21.25px;
+  animation: chute-strings-open 0.25s steps(1) 0.2s both;
+}
+
+body.model-clawd.fall.chute .leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+body.model-clawd.fall.chute .leg-a {
+  animation: chute-leg-a 0.667s steps(1) infinite;
+}
+
+body.model-clawd.fall.chute .leg-b {
+  animation: chute-leg-b 0.667s steps(1) infinite;
+}
+
+/* Rocket pack: legs tucked and claws up like a fall, pods + flames + puffs shown. Clawd gets a pod on each side, the
+   other models a single one on the back. Everything steps in whole pixels. */
+body.rocket #rocket {
+  display: inline;
+}
+
+body.rocket .leg {
+  translate: 0 -3px;
+}
+
+body.rocket .arm-l,
+body.rocket .arm-r {
+  translate: 0 -10px;
+}
+
+.pod-front {
+  display: none;
+}
+
+.pod-back {
+  transform: translate(-5px, 0);
+}
+
+body.model-clawd .pod-back {
+  transform: translate(-12.5px, 0);
+}
+
+body.model-clawd .pod-front {
+  display: inline;
+  transform: translate(80px, 0);
+}
+
+body.rocket .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: rocket-flame 0.12s steps(1) infinite;
+}
+
+body.rocket .puff {
+  animation: rocket-puff 0.48s steps(1) infinite;
+}
+
+body.rocket .puff-2 { animation-delay: -0.12s; }
+body.rocket .puff-3 { animation-delay: -0.24s; }
+body.rocket .puff-4 { animation-delay: -0.36s; }
 
 body.fall.scared #eyes-n {
   display: none;
@@ -549,4 +661,103 @@ body.butterfly .paw {
 
 body.butterfly .tail {
   animation: tail-flick 0.5s steps(1) infinite;
+}
+
+
+/* ── Clawd rocket (measured): own pods, wide eyes, arms stay put, legs tucked ── */
+body.model-clawd.rocket #rocket {
+  display: none;
+}
+
+body.model-clawd.rocket #rocket-c {
+  display: inline;
+}
+
+body.model-clawd.rocket .arm-l,
+body.model-clawd.rocket .arm-r {
+  translate: 0 0;
+}
+
+body.model-clawd.rocket #eyes-n {
+  display: none;
+}
+
+body.model-clawd.rocket #eyes-x {
+  display: inline;
+}
+
+body.model-clawd.rocket .cfy {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: cfy-flicker 0.1667s steps(1) infinite;
+}
+
+body.model-clawd.rocket .cfo {
+  animation: cfo-flicker 0.1667s steps(1) infinite;
+}
+
+body.model-clawd.rocket .cpuff {
+  animation: cpuff-fall 0.48s steps(1) infinite;
+}
+
+body.model-clawd.rocket .cpuff-2 {
+  animation-delay: -0.24s;
+}
+
+/* ── Landing (after a parachute or rocket): squashed against the ground for a moment with dust beside the feet; then it relaxes with happy eyes and its arms still up ── */
+body.model-clawd.land #bob-group {
+  transform-origin: 40px 55px;
+  animation: land-squash 0.1667s steps(1) forwards;
+}
+
+body.model-clawd.land #dust {
+  display: inline;
+}
+
+/* eyes shut during the 2-beat squash, then wide open while the chute settles */
+body.model-clawd.land #eyes-n .eye {
+  animation: land-eyes 0.1667s steps(1) forwards;
+}
+
+body.model-clawd.land.collapse #eyes-x {
+  display: inline;
+  visibility: hidden;
+  animation: reveal 0.01s steps(1) 0.1667s forwards;
+}
+
+/* relax: a three-beat hop (2, 3, 2 px) while the arms are up and the eyes happy */
+body.model-clawd.relax #bob-group {
+  animation: relax-hop 0.4167s steps(1) forwards;
+}
+
+/* the parachute collapses onto the ground sliding left, 7 beats, then is gone (the strings are not drawn any more) */
+body.model-clawd.collapse #parachute {
+  display: inline;
+  transform-origin: 40px -61.25px;
+  animation: chute-collapse 0.5833s steps(1) forwards;
+}
+
+body.model-clawd.collapse .chute-strings {
+  display: none;
+}
+
+body.model-clawd.relax .arm-l,
+body.model-clawd.relax .arm-r {
+  translate: 0 -30px;
+}
+
+body.model-clawd.relax #arm-ext {
+  display: inline;
+}
+
+body.model-clawd.relax #eyes-n {
+  display: none;
+}
+
+body.model-clawd.relax #eyes-h {
+  display: inline;
+}
+
+body.model-clawd.fall.chute #arm-ext {
+  display: inline;
 }

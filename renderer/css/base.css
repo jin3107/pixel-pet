@@ -28,6 +28,17 @@ body.held #creature {
   cursor: grabbing;
 }
 
+/* Pixel renderer (pixel.js): the SVG keeps running and receiving the mouse but is invisible; the canvas paints it. */
+body.px #creature {
+  opacity: 0;
+}
+
+#px {
+  position: fixed;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 /* Model picker preview: same sprite at 2x, not interactive. */
 body.preview #creature {
   width: 200px;
@@ -69,7 +80,7 @@ body.preview #creature {
 #laptop,
 #torso-shade,
 #sit-legs,
-#hang-legs,
+#pose,
 #hearts,
 #eyes-h,
 #eyes-x,
@@ -79,6 +90,10 @@ body.preview #creature {
 #ball,
 #cup,
 #parachute,
+#rocket,
+#rocket-c,
+#dust,
+#arm-ext,
 #think-bubble,
 #butterfly {
   display: none;
