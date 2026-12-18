@@ -1,7 +1,7 @@
 const { app, BrowserWindow, screen, Tray, Menu, ipcMain, dialog, nativeTheme } = require('electron');
 const path = require('path');
 const {
-  DEFAULT_GREETINGS, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, migrateLegacyConfig,
+  DEFAULT_GREETINGS, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, envBrainKey, migrateLegacyConfig,
 } = require('./config');
 const awareness = require('./awareness');
 const brain = require('./brain');
@@ -850,13 +850,13 @@ ipcMain.handle('settings-get-initial', () => {
     defaultGreetings: DEFAULT_GREETINGS,
     isFirstRun: settingsFirstRun,
     hasStoredKey: !!(brainKeyEnc || xaiApiKey),
-    hasEnvKey: !!(process.env.BRAIN_API_KEY || process.env.XAI_API_KEY),
+    hasEnvKey: !!envBrainKey(),
   };
 });
 
 ipcMain.handle('brain-test', (_e, form) => {
   const cur = petConfig || loadConfig();
-  const apiKey = form.apiKey || (sameHost(form.endpoint, cur.brainEndpoint) ? brainKeyFor(cur) : '');
+  const apiKey = form.apiKey || envBrainKey() || (sameHost(form.endpoint, cur.brainEndpoint) ? brainKeyFor(cur) : '');
   return brain.test({ endpoint: form.endpoint, model: form.model, reasoningEffort: form.reasoningEffort, apiKey });
 });
 

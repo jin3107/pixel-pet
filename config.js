@@ -75,9 +75,11 @@ function storeBrainKey(plain) {
   return safeStorage.encryptString(plain).toString('base64');
 }
 
+const envBrainKey = () => process.env.BRAIN_API_KEY || process.env.XAI_API_KEY || '';
+
 // Env var wins over the stored key so a one-off override does not need the settings window.
 function brainKeyFor(config) {
-  const env = process.env.BRAIN_API_KEY || process.env.XAI_API_KEY;
+  const env = envBrainKey();
   if (env) return env;
   if (config.brainKeyEnc) {
     try {
@@ -90,5 +92,5 @@ function brainKeyFor(config) {
 }
 
 module.exports = {
-  DEFAULT_GREETINGS, DEFAULT_CONFIG, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, migrateLegacyConfig,
+  DEFAULT_GREETINGS, DEFAULT_CONFIG, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, envBrainKey, migrateLegacyConfig,
 };
