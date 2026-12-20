@@ -22,9 +22,9 @@ app.commandLine.appendSwitch('js-flags', '--max-old-space-size=48');
 const PET_W = 66;
 const PET_H = 66; // sprite is bottom-aligned; the height above the pet is headroom for the open parachute (it reaches ~160 units up)
 const PET_BODY_H = 42; // the part of the window the pet itself fills (dodging only reacts to the cursor there, not in the empty headroom)
-// Transparent rows under each sprite's feet inside the 68px window; the pad pushes the window below the work area
-// so the feet land on the taskbar edge. All three sprites stand on y=55 of the same viewBox, so the pad is shared.
-const GROUND_PAD_BY_MODEL = { clawd: 4, cat: 4, sheep: 4 };
+// Transparent rows under the sprite's feet inside the window; the pad pushes the window below the work area so the feet
+// land on the taskbar edge.
+const GROUND_PAD = 4;
 const WALK_SPEED = 1.6;
 const SURF_SPEED = 4.5;
 const ROCKET_CHANCE = 0.2;   // share of releases that launch the rocket pack
@@ -47,14 +47,12 @@ let CARE_MAX_MS = 75 * 60 * 1000;
 const LOGIN_START_DELAY_MS = 45 * 1000;
 const SETTINGS_W = 560;
 const SETTINGS_H = 620;
-const MODEL_PICKER_W = 500;
-const MODEL_PICKER_H = 490;
 const BUBBLE_W = 220;
 const HEAD_ANCHOR_Y = 33; // head position inside the window (the sprite is bottom-aligned, so it moved down with PET_H)
 
 const FAST_MS = 30;
 const SLOW_MS = 150;
-const STATIONARY = new Set(['idle', 'jump', 'code', 'music', 'soccer', 'pat', 'think', 'coffee', 'butterfly', 'sleep', 'stretch']);
+const STATIONARY = new Set(['idle', 'jump', 'code', 'music', 'soccer', 'pat', 'think', 'coffee', 'sleep', 'stretch']);
 
 let win;
 let bubbleWin;
@@ -116,7 +114,7 @@ const codePhaseFrames = (phase) => (phase === 'typing' ? 250 + Math.random() * 2
 
 const DODGE_MARGIN = 8;
 const DODGE_DIST = 260;
-const DODGEABLE = new Set(['idle', 'code', 'jump', 'music', 'soccer', 'think', 'coffee', 'walk', 'butterfly']);
+const DODGEABLE = new Set(['idle', 'code', 'jump', 'music', 'soccer', 'think', 'coffee', 'walk']);
 
 function workArea() {
   return screen.getPrimaryDisplay().workArea;
@@ -129,8 +127,7 @@ function uiBackground() {
 
 function baseY() {
   const wa = workArea();
-  const model = petConfig?.petModel || 'clawd';
-  return wa.y + wa.height - PET_H + (GROUND_PAD_BY_MODEL[model] ?? GROUND_PAD_BY_MODEL.clawd);
+  return wa.y + wa.height - PET_H + GROUND_PAD;
 }
 
 function clampX(x) {
@@ -224,9 +221,7 @@ function startIdle() {
   fleeing = false;
 }
 
-// Only Clawd has the code/music tricks (cat and sheep skip them), so the others never mirror.
 function mirrorTrick() {
-  if (petConfig?.petModel !== 'clawd') return null;
   return MIRROR_TRICK[activity] || null;
 }
 
@@ -247,7 +242,7 @@ function devPlayTrick(trick) {
 
 function nextAction() {
   // Nobody has touched the machine for a while: sleep until they do (music keeps the pet awake).
-  if (petConfig?.petModel === 'clawd' && !mirrorTrick() && powerMonitor.getSystemIdleTime() >= SLEEP_AFTER_S) {
+  if (!mirrorTrick() && powerMonitor.getSystemIdleTime() >= SLEEP_AFTER_S) {
     startTrick('sleep');
     frames = Infinity;
     return;
@@ -266,7 +261,6 @@ function nextAction() {
   const thought = brain.take();
   brain.request({
     petName: petConfig?.petName || 'Pixel Pet',
-    model: petConfig?.petModel || 'clawd',
     hour: new Date().getHours(),
     activity,
     state,
@@ -298,13 +292,7 @@ function nextAction() {
     return;
   }
 
-  // Cat/sheep skip coffee/music/code/surf/soccer tricks per user request; keep the full set for Clawd.
-  // "butterfly" (pounce-at-a-butterfly) is cat-only — the prop only exists in the cat template.
-  const tricks = petConfig?.petModel === 'clawd'
-    ? ['code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee', 'stretch']
-    : petConfig?.petModel === 'cat'
-      ? ['jump', 'climb', 'think', 'butterfly']
-      : ['jump', 'climb', 'think'];
+  const tricks = ['code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee', 'stretch'];
   startTrick(tricks[Math.floor(Math.random() * tricks.length)]);
 }
 
@@ -312,7 +300,7 @@ function nextAction() {
 function applyBrainDecision({ state: next, say }) {
   console.log(`[brain] apply state=${next} say=${say ? JSON.stringify(say) : 'none'}`);
   if (say && showCareMessage(say)) return true;
-  if (!brain.allowedStates(petConfig?.petModel || 'clawd').includes(next)) return false;
+  if (!brain.STATES.includes(next)) return false;
   fleeing = false;
   if (next === 'idle') {
     startIdle();
@@ -365,10 +353,6 @@ function startTrick(trick) {
     case 'climb':
       state = 'climb';
       climbPhase = 'up';
-      break;
-    case 'butterfly':
-      state = 'butterfly';
-      frames = 200 + Math.random() * 150;
       break;
     case 'surf':
       state = 'surf';
@@ -656,7 +640,6 @@ function buildTrayMenu() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Cài đặt...', click: () => createSettingsWindow(false) },
-      { label: 'Đổi pet...', click: () => createModelPickerWindow(false, true) },
       { type: 'separator' },
       {
         label: 'Pet quan sát app đang dùng',
@@ -719,67 +702,6 @@ function applyConfig(config) {
   CARE_MIN_MS = config.intervalMinMin * 60 * 1000;
   CARE_MAX_MS = config.intervalMaxMin * 60 * 1000;
   if (tray && !tray.isDestroyed()) tray.setToolTip(config.petName);
-}
-
-ipcMain.handle('pet-get-model', () => (petConfig?.petModel || loadConfig().petModel || 'clawd'));
-
-let modelPickerWin = null;
-
-function createModelPickerWindow(isFirstRun, switching = false) {
-  if (modelPickerWin && !modelPickerWin.isDestroyed()) {
-    modelPickerWin.focus();
-    return;
-  }
-
-  const wa = workArea();
-  let picked = false;
-
-  modelPickerWin = new BrowserWindow({
-    width: MODEL_PICKER_W,
-    height: MODEL_PICKER_H,
-    x: Math.round(wa.x + wa.width / 2 - MODEL_PICKER_W / 2),
-    y: Math.round(wa.y + wa.height / 2 - MODEL_PICKER_H / 2),
-    resizable: false,
-    backgroundColor: uiBackground(),
-    icon: path.join(__dirname, 'renderer', 'app-icon.png'),
-    title: 'Pixel Pet - Chọn pet',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'modelPickerPreload.js'),
-      contextIsolation: true,
-    },
-  });
-  modelPickerWin.loadFile(path.join(__dirname, 'renderer', 'model-picker.html'));
-
-  const onPick = (_e, model) => {
-    picked = true;
-    const config = { ...loadConfig(), petModel: model };
-    saveConfig(config);
-    petConfig = config;
-    modelPickerWin.close();
-    if (switching) {
-      // pet.js reads the model once at load, so reload the sprite window and force the state to be re-sent.
-      lastSentState = null;
-      if (win && !win.isDestroyed()) win.webContents.reload();
-      return;
-    }
-    createSettingsWindow(isFirstRun);
-  };
-  ipcMain.once('model-pick', onPick);
-
-  modelPickerWin.on('closed', () => {
-    ipcMain.removeListener('model-pick', onPick);
-    modelPickerWin = null;
-    if (switching) return;
-    if (!picked) {
-      // User closed the picker without choosing — keep the default model
-      // (loadConfig()'s fallback) and continue into settings as normal.
-      const config = { ...loadConfig(), petModel: loadConfig().petModel || 'clawd' };
-      saveConfig(config);
-      petConfig = config;
-      createSettingsWindow(isFirstRun);
-    }
-  });
 }
 
 let settingsWin = null;
@@ -906,8 +828,8 @@ app.whenReady().then(() => {
   }
 
   const config = loadConfig();
-  if (!config.firstRunDone || !config.petModel) {
-    createModelPickerWindow(!config.firstRunDone);
+  if (!config.firstRunDone) {
+    createSettingsWindow(true);
     return;
   }
 

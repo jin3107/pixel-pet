@@ -1,4 +1,4 @@
-/* Shared look for the settings and model-picker windows: Windows 11 style (soft borders, 6px radius, accent underline
+/* Shared look for the settings window: Windows 11 style (soft borders, 6px radius, accent underline
    tabs), light/dark following the system. The pet sprite keeps its own hard-pixel rules in base.css/states.css. */
 :root {
   color-scheme: light dark;

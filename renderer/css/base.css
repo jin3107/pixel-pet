@@ -39,7 +39,7 @@ body.px #creature {
   pointer-events: none;
 }
 
-/* Model picker preview: same sprite at 2x, not interactive. */
+/* Frame Lab: same sprite at 2x, not interactive. */
 body.preview #creature {
   width: 200px;
   height: 130px;
@@ -94,8 +94,7 @@ body.preview #creature {
 #rocket-c,
 #dust,
 #arm-ext,
-#think-bubble,
-#butterfly {
+#think-bubble {
   display: none;
 }
 
@@ -113,12 +112,3 @@ body.preview #creature {
   animation: blink 0.25s steps(1) 1;
 }
 
-/* the cat's dark tail tip flicks up and down one cell, in whole steps */
-.tail {
-  animation: tail-flick 1.6s steps(1) infinite;
-}
-
-body.held .tail,
-body.fall .tail {
-  animation: none;
-}

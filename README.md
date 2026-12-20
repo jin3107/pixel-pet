@@ -3,7 +3,7 @@
 <h1 align="center">Pixel Pet</h1>
 
 <p align="center"><b>A pixel-art companion that lives on your Windows taskbar.</b><br>
-Pick Clawd, a cat or a sheep. It walks, plays, checks in on you, and can borrow an LLM as a tiny brain.</p>
+Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an LLM as a tiny brain.</p>
 
 <p align="center">
   <a href="https://github.com/jin3107/pixel-pet/releases/latest"><img src="https://img.shields.io/github/v/release/jin3107/pixel-pet?label=version&color=c2410c" alt="Latest release"></a>
@@ -32,10 +32,9 @@ Pick Clawd, a cat or a sheep. It walks, plays, checks in on you, and can borrow 
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><h3>3</h3>pets to choose from</td>
-    <td align="center" width="25%"><h3>9</h3>tricks for Clawd</td>
-    <td align="center" width="25%"><h3>0</h3>telemetry, accounts<br>or ads</td>
-    <td align="center" width="25%"><h3>MIT</h3>free and open source</td>
+    <td align="center" width="33%"><h3>9</h3>tricks for Clawd</td>
+    <td align="center" width="33%"><h3>0</h3>telemetry, accounts<br>or ads</td>
+    <td align="center" width="33%"><h3>MIT</h3>free and open source</td>
   </tr>
 </table>
 
@@ -76,34 +75,17 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
   </tr>
 </table>
 
-On first launch it asks which companion you want. **Hover its head** to pet it (hearts), **click and
+**Hover its head** to pet it (hearts), **click and
 hold** to pick it up.
 
-## The pets
+## What Clawd does
 
-| | Tricks |
-| --- | --- |
-| **Clawd** (the crab) | `code` (sits down to type on a laptop), `music` (DJs with headphones), `soccer` (juggles a ball), `surf` (rides a board along the taskbar), `coffee`, `jump`, `climb`, `think`, `stretch`, plus a nap when you are away |
-| **Cat** | `jump`, `climb`, `think`, and `butterfly` (crouches, tracks a butterfly, pounces) |
-| **Sheep** | `jump`, `climb`, `think` |
-
-All three are built the same way: pixel rectangles on one grid (no
-images), so they blink, walk, dangle when picked up, get happy `^ ^` eyes when
-petted, `X` eyes when dropped, and open a parachute.
+On its own it walks, codes (sits down to type on a laptop), DJs with headphones, juggles a ball, surfs,
+drinks coffee, jumps, climbs, thinks and stretches, and naps when you are away. It is built from pixel
+rectangles on one grid (no images), so it blinks, dangles when picked up, gets happy `^ ^` eyes when
+petted, `X` eyes when dropped, and opens a parachute.
 
 ## Screenshots
-
-### Choose your pet (with a live preview)
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/picker-dark.png">
-    <img alt="The pet picker: three cards for Clawd, cat and sheep with an animated preview of the selected one" src="docs/images/picker-light.png" width="460">
-  </picture>
-</p>
-
-Open it any time from the tray menu (**Đổi pet...**). Selecting a card shows the
-real sprite animating before you switch.
 
 ### Settings
 
@@ -166,7 +148,7 @@ xAI, a local Ollama server (no key needed), or your own.
   is slow, offline, out of credit or answers badly, the pet simply carries on as
   usual and retries later.
 - **What is sent:** the hour, the activity category (for example "coding"), the
-  pet's name, model and current action, and its last few choices. Never window
+  pet's name and current action, and its last few choices. Never window
   titles or app names.
 - **Your key:** pasted in Settings, it is encrypted with the OS (Electron
   `safeStorage`) before it is saved and never shown again. The environment
