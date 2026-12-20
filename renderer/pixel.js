@@ -114,7 +114,7 @@
     s.height = `${ROWS * cssCell}px`;
   }
 
-  // Hand-drawn clips (renderer/clips.js, edited in the Frame Lab): { "<class>[.<class>]": { fps, palette: ["#rrggbb"], frames: [[48 rows
+  // Hand-drawn clips (renderer/clips.js, edited in the Frame Lab): { "<class>[.<class>]": { fps, loopFrom, palette: ["#rrggbb"], frames: [[48 rows
   // of 50 chars; '.' = empty, '0'..'9a'..'z' = palette index]] } }. When every class of a key is on <body>, the clip is painted instead
   // of the simulated rects (the longest matching key wins). window.PET_CLIP_OFF turns this off; window.PET_CLIP_TIME (ms) pins the frame.
   function activeClip() {
@@ -130,9 +130,18 @@
     return best;
   }
 
+  // A clip starts at frame 0 when it takes over, plays through, then repeats from loopFrom (the last index = hold the pose).
+  let playing = null, playingSince = 0;
   function paintClip(clip) {
-    const t = window.PET_CLIP_TIME ?? performance.now();
-    const i = Math.floor((t / 1000) * (clip.fps || 8)) % clip.frames.length;
+    if (clip !== playing) { playing = clip; playingSince = performance.now(); }
+    const t = window.PET_CLIP_TIME ?? performance.now() - playingSince;
+    const n = clip.frames.length;
+    let i = Math.floor((t / 1000) * (clip.fps || 8));
+    const loopFrom = clip.loopFrom || 0;
+    if (i >= n) i = loopFrom + ((i - n) % (n - loopFrom));
+    // Clips are drawn facing right; mirror around the sprite centre line when the pet faces left.
+    const flip = document.getElementById('flip-group')?.style.transform.includes('-1');
+    const mirror = Math.round(((ANCHOR.x - VB.x) / CELL) * 2) - 1;
     const rows = clip.frames[i];
     for (let y = 0; y < rows.length; y++) {
       const row = rows[y];
@@ -140,7 +149,7 @@
         const ch = row[x];
         if (ch === '.') continue;
         ctx.fillStyle = clip.palette[parseInt(ch, 36)];
-        ctx.fillRect(x, y, 1, 1);
+        ctx.fillRect(flip ? mirror - x : x, y, 1, 1);
       }
     }
   }
@@ -152,6 +161,7 @@
     if (fillsDirty) refreshFills();
     const clip = activeClip();
     if (clip) { ctx.clearRect(0, 0, COLS, ROWS); paintClip(clip); return; }
+    playing = null;
     opacityOf.clear();
     hiddenOf.clear();
     ctx.clearRect(0, 0, COLS, ROWS);

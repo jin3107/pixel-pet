@@ -132,22 +132,26 @@ body.hang .eye {
 }
 
 /* ── Seated coding ─────────────────────────────────────────────────────────────────────────────────────────────
-   Frame-accurate to the real Clawd recording: every phase is a hard-cut pose (no tweening), in the order
+   Measured on the real Clawd animation (12fps, one frame = 83ms): every phase is a hard-cut pose (no tweening),
+   in the order
      prep → raise → hold → swing → land → ears → sit → typing → up → carry → away → relax
-   prep    standing turned toward the laptop side: front arm shrinks to a small low bump, back eye squints
+   prep    crouched one pixel, back eye squints, front arm shrinks to a small bump that wiggles
    raise   front arm lifts a folded laptop above the head
    hold    the laptop is held high, open and upright (an "L": base in the hand, screen standing up)
    swing   the laptop comes down to chest height, arm stretched out
-   land    the laptop lies open on the ground in front; the screen opens in three steps
+   land    the laptop lies open on the ground in front
    ears    both arms shoot up like ears, the torso's back side gets shaded (turning to sit)
-   sit     seated, legs in slanted steps, one arm still bent up      typing  both hands tap
+   sit     seated, legs in slanted steps, one arm still bent up      typing  a three-pose hand cycle, laptop bouncing
    up      one arm bent up again (about to leave)    carry  standing, closed laptop held low in front
-   away    laptop gone, back to the standing "prep" pose            relax  arms return to idle size
+   away    laptop gone, crouched again                              relax  arms return to idle size
    Group classes from pet.js: cs-seated (sit typing up)  cs-shade (ears sit typing up carry)
                                cs-look (sit typing up carry)  cs-open (land ears sit typing up)
-   Everything lives inside the flip group, so facing left mirrors the whole pose. */
+   Everything lives inside the flip group, so facing left mirrors the whole pose.
+   Every size is a multiple of the 3.75 half-cell and every edge lands on the grid (x = 10 + 3.75k, y = -5 + 3.75j). */
 
-body.code .arm {
+body.code .arm,
+body.code .leg,
+body.code .eye {
   transition: none;
 }
 
@@ -160,73 +164,97 @@ body.code .arm-r {
   height: 7.5px;
 }
 
-body.cp-prep #eyes-n .eye:first-child {
-  scale: 1 0.25;
+/* crouch (prep / away): the torso drops one pixel onto shorter legs */
+body.cp-prep #torso,
+body.cp-away #torso {
+  y: -1.25px;
 }
 
-/* every size below is a multiple of the 3.75 half-cell and every edge lands on the grid (x, y = 2.5 + 3.75k) */
-body.cp-raise .arm-r { y: 2.5px;    width: 7.5px;   height: 15px; }
-body.cp-hold  .arm-r { y: -8.75px;  width: 15px;    height: 7.5px; }
-body.cp-swing .arm-r { y: 21.25px;  width: 15px;    height: 7.5px; }
-body.cp-land  .arm-r { y: 28.75px;  width: 15px;    height: 11.25px; }
-body.cp-carry .arm-r { y: 17.5px;   width: 15px;    height: 11.25px; }
+body.cp-prep .leg,
+body.cp-away .leg {
+  y: 43.75px;
+  height: 11.25px;
+}
+
+body.cp-prep .arm-l,
+body.cp-away .arm-l {
+  y: 6.25px;
+}
+
+body.cp-prep .arm-r,
+body.cp-away .arm-r {
+  y: 21.25px;
+  width: 11.25px;
+  height: 11.25px;
+}
+
+body.cp-prep .arm-r {
+  animation: code-wiggle 0.166s steps(1) infinite;
+}
+
+body.cp-prep #eyes-n .eye,
+body.cp-away #eyes-n .eye {
+  translate: 0 11.25px;
+}
+
+body.cp-prep #eyes-n .eye:first-child {
+  width: 11.25px;
+  height: 3.75px;
+  translate: 0 15px;
+}
+
+body.cp-raise .arm-r { y: 2.5px;    width: 15px;    height: 22.5px; }
+body.cp-hold  .arm-r { y: -8.75px;  width: 15px;    height: 15px; }
+body.cp-swing .arm-r { y: 13.75px;  width: 15px;    height: 11.25px; }
+body.cp-land  .arm-r { y: 28.75px;  width: 15px;    height: 15px; }
+body.cp-carry .arm-r { y: 25px;     width: 22.5px;  height: 7.5px; }
 body.cp-relax .arm-r { y: 21.25px;  width: 11.25px; height: 11.25px; }
 
-/* "ears": both arms straight up on the top corners */
-body.cp-ears .arm-l { x: 10px; y: -12.5px; width: 15px; height: 11.25px; }
-body.cp-ears .arm-r { x: 55px; y: -12.5px; width: 15px; height: 11.25px; }
+body.cp-raise .arm-l,
+body.cp-hold .arm-l,
+body.cp-land .arm-l,
+body.cp-carry .arm-l {
+  y: 13.75px;
+}
 
-/* ── laptop ── default spot is the ground in front; only the carried poses move it */
+/* "ears": the torso stretches up and both arms stand on top of it */
+body.cp-ears #torso {
+  x: 13.75px;
+  y: -8.75px;
+  height: 48.75px;
+}
+
+body.cp-ears .leg { translate: 3.75px 0; }
+
+body.cp-ears .arm-l { x: 25px;   y: -20px; width: 15px; height: 11.25px; }
+body.cp-ears .arm-r { x: 62.5px; y: -20px; width: 15px; height: 11.25px; }
+
+body.cp-ears #eyes-n .eye {
+  translate: 7.5px 3.75px;
+}
+
+/* ── laptop ── one group per place it can be; a phase shows exactly one */
 #laptop,
-#laptop-hold {
+#laptop-raise,
+#laptop-hold,
+#laptop-swing,
+#laptop-carry {
   display: none;
 }
 
 #laptop {
-  transform: translate(70px, 47.5px);
+  transform: translate(81.25px, 51.25px);
 }
 
-body.cp-hold #laptop-hold {
+body.cs-open #laptop,
+body.cp-raise #laptop-raise,
+body.cp-hold #laptop-hold,
+body.cp-swing #laptop-swing,
+body.cp-carry #laptop-carry {
   display: inline;
 }
 
-body.cp-raise #laptop,
-body.cp-swing #laptop,
-body.cp-carry #laptop,
-body.cs-open #laptop {
-  display: inline;
-}
-
-body.cp-raise #laptop { transform: translate(73.75px, -5px); }
-body.cp-swing #laptop { transform: translate(81.25px, 21.25px); }
-body.cp-carry #laptop { transform: translate(77.5px, 21.25px); }
-
-#laptop .lid,
-#laptop .scr {
-  display: none;
-}
-
-/* closed (lid slab) while carried, open (screen) once it is on the ground */
-body.cp-raise #laptop .lid,
-body.cp-swing #laptop .lid,
-body.cp-carry #laptop .lid {
-  display: inline;
-}
-
-body.cs-open #laptop .scr {
-  display: inline;
-}
-
-body.cp-land #laptop .scr-b,
-body.cp-land #laptop .scr-c {
-  visibility: hidden;
-  animation: reveal 0.01s steps(1) forwards;
-}
-
-body.cp-land #laptop .scr-b { animation-delay: 0.05s; }
-body.cp-land #laptop .scr-c { animation-delay: 0.1s; }
-
-/* sitting: slanted stepped legs replace the straight ones; the body drops to keep the feet on the ground line */
+/* seated: the whole body moves half a cell toward the laptop and settles lower, on slanted stepped legs */
 body.cs-seated .leg {
   display: none;
 }
@@ -235,8 +263,11 @@ body.cs-seated #sit-legs {
   display: inline;
 }
 
-body.cs-seated #bob-group {
-  animation: sit-breathe 2.4s ease-in-out infinite;
+body.cs-seated #torso,
+body.cs-seated #torso-shade {
+  x: 17.5px;
+  y: 2.5px;
+  height: 41.25px;
 }
 
 /* turned toward the laptop: shaded back, eyes look to the front */
@@ -245,7 +276,10 @@ body.cs-shade #torso-shade {
 }
 
 body.cp-ears #torso-shade {
+  x: 13.75px;
+  y: -8.75px;
   width: 7.5px;
+  height: 48.75px;
 }
 
 body.cs-look #eyes-n .eye:first-child {
@@ -256,48 +290,47 @@ body.cs-look #eyes-n .eye:last-child {
   translate: 7.5px 3.75px;
 }
 
-/* seated at the laptop both arms are on its side, like the real sprite: the far arm is a darker block that runs the
-   full height BEHIND the near arm, showing above it and as a thin dark sliver along its outer edge. Because it always
-   overlaps the near arm the pair stays one cluster while both hands tap. */
+body.cs-seated #eyes-n .eye:first-child {
+  translate: 22.5px 11.25px;
+}
+
+body.cs-seated #eyes-n .eye:last-child {
+  translate: 15px 11.25px;
+}
+
+/* seated at the laptop both arms are on its side: the far arm is a darker block BEHIND the near one */
 body.cs-seated .arm-l {
-  x: 70px;
-  y: 17.5px;
-  width: 18.75px;
-  height: 26.25px;
   fill: #BE684D;
 }
 
-body.cs-seated .arm-r {
-  y: 25px;
-  width: 15px;
-  height: 22.5px;
-}
-
-/* sit / up: the near arm is still bent up at the front instead of reaching the keys, and the far arm is not a dark
-   block yet: it tucks into the torso (same colour, so it disappears) */
-body.cp-sit .arm-r,
-body.cp-up .arm-r {
-  y: 6.25px;
-  width: 7.5px;
-  height: 11.25px;
-}
-
+/* sit / up: the near arm is still bent up at the front instead of reaching the keys */
 body.cp-sit .arm-l,
 body.cp-up .arm-l {
-  x: 17.5px;
-  y: 17.5px;
-  width: 15px;
-  height: 18.75px;
-  fill: #D87656;
+  x: 77.5px;
+  y: 2.5px;
+  width: 7.5px;
+  height: 26.25px;
 }
 
-/* both hands type, out of phase: when one taps down the other comes up */
+body.cp-sit .arm-r,
+body.cp-up .arm-r {
+  x: 81.25px;
+  y: 6.25px;
+  width: 11.25px;
+  height: 18.75px;
+}
+
+/* typing: three one-frame poses, and the laptop hops on the first of them */
 body.cp-typing .arm-r {
-  animation: type-arm-r 0.24s steps(1) infinite;
+  animation: type-arm-r 0.25s steps(1) infinite;
 }
 
 body.cp-typing .arm-l {
-  animation: type-arm-l 0.24s steps(1) infinite;
+  animation: type-arm-l 0.25s steps(1) infinite;
+}
+
+body.cp-typing #laptop {
+  animation: type-laptop 0.25s steps(1) infinite;
 }
 
 body.music #headphones,
