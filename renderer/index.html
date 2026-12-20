@@ -82,26 +82,46 @@
             <rect x="55" y="-6" width="3" height="3"/>
           </g>
         </g>
-        <!-- Drawn BEHIND the torso so it can slide out of / back into the body. Side-on laptop, local origin = top-left of the base plate. Closed: base + lid slab (carried / set down).
-             Open: lid gone, thin screen leaning away from Clawd, revealed in three steps (scr-a/b/c). -->
-        <g id="laptop">
-          <rect x="0" y="0" width="26.25" height="7.5" fill="#8E8E8E"/>
-          <rect x="0" y="0" width="26.25" height="3.75" fill="#5F5F5F"/>
-          <rect class="lid" x="0" y="-3.75" width="26.25" height="3.75" fill="#A3A3A3"/>
-          <g class="scr scr-a" fill="#A3A3A3">
-            <rect x="22.5" y="-3.75" width="7.5" height="3.75"/><rect x="26.25" y="-7.5" width="7.5" height="3.75"/>
-          </g>
-          <g class="scr scr-b" fill="#A3A3A3">
-            <rect x="30" y="-11.25" width="7.5" height="3.75"/><rect x="33.75" y="-15" width="7.5" height="3.75"/>
-          </g>
-          <g class="scr scr-c" fill="#A3A3A3">
-            <rect x="37.5" y="-18.75" width="7.5" height="3.75"/>
-          </g>
+        <!-- Side-on laptop, drawn behind the torso. #laptop lies open on the ground (local origin = top-left of the base);
+             the other groups are the carried poses, in sprite coordinates. -->
+        <g id="laptop" fill="#8E8E8E">
+          <rect x="0" y="0" width="22.5" height="3.75"/>
+          <rect x="18.75" y="-3.75" width="7.5" height="3.75"/><rect x="22.5" y="-7.5" width="7.5" height="3.75"/>
+          <rect x="26.25" y="-11.25" width="7.5" height="3.75"/><rect x="30" y="-15" width="7.5" height="3.75"/>
+          <rect x="33.75" y="-18.75" width="3.75" height="3.75"/>
         </g>
-        <!-- The laptop held high and open (hold phase): base in the hand, screen standing up on the outer end. -->
-        <g id="laptop-hold" fill="#A3A3A3" transform="translate(70 -12.5)">
-          <rect x="0" y="0" width="15" height="3.75"/>
-          <rect x="11.25" y="-18.75" width="3.75" height="18.75"/>
+        <g id="laptop-raise" fill="#8E8E8E">
+          <rect x="73.75" y="-16.25" width="7.5" height="3.75"/>
+          <rect x="73.75" y="-12.5" width="15" height="3.75"/>
+          <rect x="81.25" y="-8.75" width="18.75" height="3.75"/>
+          <rect x="88.75" y="-5" width="11.25" height="3.75"/>
+          <rect x="73.75" y="-1.25" width="26.25" height="3.75"/>
+        </g>
+        <!-- held high and open: base in the hand, screen standing up on the outer end -->
+        <g id="laptop-hold" fill="#8E8E8E">
+          <rect x="73.75" y="-12.5" width="22.5" height="3.75"/>
+          <rect x="92.5" y="-27.5" width="3.75" height="15"/>
+        </g>
+        <g id="laptop-swing" fill="#8E8E8E">
+          <rect x="107.5" y="6.25" width="7.5" height="3.75"/>
+          <rect x="103.75" y="10" width="15" height="3.75"/>
+          <rect x="100" y="13.75" width="18.75" height="3.75"/>
+          <rect x="100" y="17.5" width="15" height="3.75"/>
+          <rect x="77.5" y="21.25" width="33.75" height="3.75"/>
+          <rect x="77.5" y="25" width="26.25" height="3.75"/>
+        </g>
+        <g id="laptop-carry" fill="#8E8E8E">
+          <g fill="#D87656">
+            <rect x="70" y="13.75" width="7.5" height="3.75"/>
+            <rect x="70" y="17.5" width="11.25" height="3.75"/>
+            <rect x="70" y="21.25" width="15" height="3.75"/>
+          </g>
+          <rect x="77.5" y="13.75" width="7.5" height="3.75"/>
+          <rect x="81.25" y="17.5" width="7.5" height="3.75"/>
+          <rect x="85" y="21.25" width="11.25" height="3.75"/>
+          <rect x="92.5" y="25" width="7.5" height="3.75"/>
+          <rect x="92.5" y="28.75" width="7.5" height="3.75"/>
+          <rect x="73.75" y="32.5" width="26.25" height="3.75"/>
         </g>
         <rect id="torso" x="10" y="-5" width="60" height="45" fill="#D87656"/>
         <!-- Seated-coding depth cue: the back side of the torso is a shade darker (shown only while coding). -->
@@ -246,10 +266,12 @@
           <rect class="leg leg-b" x="62.5" y="40" width="7.5" height="15"/>
         </g>
         <g id="sit-legs" fill="#D87656">
-          <rect x="10"   y="40" width="7.5" height="3.75"/><rect x="6.25"  y="43.75" width="11.25" height="7.5"/>
-          <rect x="25"   y="40" width="7.5" height="3.75"/><rect x="21.25" y="43.75" width="11.25" height="7.5"/>
-          <rect x="47.5" y="40" width="7.5" height="3.75"/><rect x="43.75" y="43.75" width="11.25" height="7.5"/>
-          <rect x="62.5" y="40" width="7.5" height="3.75"/><rect x="58.75" y="43.75" width="11.25" height="7.5"/>
+          <g fill="#BE684D">
+            <rect x="17.5" y="43.75" width="7.5" height="3.75"/><rect x="13.75" y="47.5" width="11.25" height="3.75"/><rect x="13.75" y="51.25" width="7.5" height="3.75"/>
+          </g>
+          <rect x="32.5" y="43.75" width="7.5" height="3.75"/><rect x="28.75" y="47.5" width="11.25" height="3.75"/><rect x="28.75" y="51.25" width="7.5" height="3.75"/>
+          <rect x="55" y="43.75" width="7.5" height="3.75"/><rect x="51.25" y="47.5" width="11.25" height="3.75"/><rect x="51.25" y="51.25" width="7.5" height="3.75"/>
+          <rect x="70" y="43.75" width="7.5" height="3.75"/><rect x="66.25" y="47.5" width="11.25" height="3.75"/><rect x="66.25" y="51.25" width="7.5" height="3.75"/>
         </g>
         <!-- Juggling ball, centred on its own origin so CSS can place it by centre (translate). 9x9 pixel grid: round outline,
              a big black centre with patches touching the rim, and a grey shade on the lower right so it reads as round. -->

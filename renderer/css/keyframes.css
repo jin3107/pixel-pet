@@ -65,18 +65,28 @@
   70%      { transform: translateX(2px); }
 }
 
-@keyframes sit-breathe {
-  0%, 100% { transform: translateY(3.75px); }
-}
-
+/* seated typing: three hand poses, one 12fps frame each; arm-l is the darker far arm behind arm-r */
 @keyframes type-arm-l {
-  0%   { transform: translateY(3.75px); }
-  50%  { transform: translateY(0); }
+  0%     { x: 77.5px; y: 28.75px; width: 15px; height: 15px; }
+  33.33% { x: 77.5px; y: 40px;    width: 15px; height: 11.25px; }
+  66.66% { x: 77.5px; y: 21.25px; width: 15px; height: 18.75px; }
 }
 
 @keyframes type-arm-r {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(3.75px); }
+  0%     { x: 77.5px; y: 25px;    width: 11.25px; height: 15px; }
+  33.33% { x: 77.5px; y: 21.25px; width: 11.25px; height: 15px; }
+  66.66% { x: 70px;   y: 28.75px; width: 18.75px; height: 18.75px; }
+}
+
+@keyframes type-laptop {
+  0%     { translate: 0 -3.75px; }
+  33.33% { translate: 0 0; }
+}
+
+/* coding prep: the small front bump wiggles */
+@keyframes code-wiggle {
+  0%  { translate: 0 0; }
+  50% { translate: 0 3.75px; }
 }
 
 /* coffee: cup offsets are relative to the cup's resting spot (held out on the right hand); all whole pixels */
@@ -258,11 +268,6 @@
 @keyframes dj-arm-r {
   0%   { transform: translateY(12px); }
   50%  { transform: translateY(0); }
-}
-
-/* ── seated coding: reveals an element at the end of its delay (visibility is animatable) ── */
-@keyframes reveal {
-  to { visibility: visible; }
 }
 
 /* ── parachute: staged opening (scale is stepped so the canopy pops open like pixel art), then a small side bob ── */

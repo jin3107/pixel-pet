@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, Tray, Menu, ipcMain, dialog, nativeTheme } = require('electron');
+const { app, BrowserWindow, screen, Tray, Menu, ipcMain, dialog, nativeTheme, powerMonitor } = require('electron');
 const path = require('path');
 const {
   DEFAULT_GREETINGS, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, envBrainKey, migrateLegacyConfig,
@@ -54,7 +54,7 @@ const HEAD_ANCHOR_Y = 33; // head position inside the window (the sprite is bott
 
 const FAST_MS = 30;
 const SLOW_MS = 150;
-const STATIONARY = new Set(['idle', 'jump', 'code', 'music', 'soccer', 'pat', 'think', 'coffee', 'butterfly']);
+const STATIONARY = new Set(['idle', 'jump', 'code', 'music', 'soccer', 'pat', 'think', 'coffee', 'butterfly', 'sleep', 'stretch']);
 
 let win;
 let bubbleWin;
@@ -97,16 +97,20 @@ let activity = 'other'; // latest category from the awareness observer
 const MIRROR_TRICK = { coding: 'code', music: 'music' };
 const MIRROR_CHANCE = 0.7;
 // States that are safe to cut short; think (bubble), fall, climb, held and pat are left to finish.
-const REACT_INTERRUPTIBLE = new Set(['idle', 'walk', 'jump', 'soccer', 'surf', 'music', 'code', 'coffee']);
+const REACT_INTERRUPTIBLE = new Set(['idle', 'walk', 'jump', 'soccer', 'surf', 'music', 'code', 'coffee', 'stretch']);
 
-// Seated coding, frame-accurate to the real sprite (see states.css): hard-cut poses in this order. A stationary tick is
-// 150ms and burns 5 frames, so frames = 5 per tick.
+// Clawd dozes off after this long without any mouse or keyboard input, and stretches when the input comes back.
+const SLEEP_AFTER_S = 180;
+const STRETCH_FRAMES = 200; // one pass of the 72-frame, 12fps clip
+
+// Seated coding, frame-accurate to the real sprite (see states.css): hard-cut poses in this order. one frame here is
+// FAST_MS (30ms), and tick() shortens its delay so the one- and two-frame poses keep their length.
 const CODE_NEXT = {
   prep: 'raise', raise: 'hold', hold: 'swing', swing: 'land', land: 'ears', ears: 'sit', sit: 'typing',
   typing: 'up', up: 'carry', carry: 'away', away: 'relax',
 };
 const CODE_PHASE_FRAMES = {
-  prep: 15, raise: 5, hold: 10, swing: 5, land: 5, ears: 5, sit: 5, up: 5, carry: 5, away: 10, relax: 5,
+  prep: 14, raise: 3, hold: 6, swing: 3, land: 6, ears: 3, sit: 3, up: 3, carry: 3, away: 9, relax: 3,
 };
 const codePhaseFrames = (phase) => (phase === 'typing' ? 250 + Math.random() * 250 : CODE_PHASE_FRAMES[phase]);
 
@@ -242,6 +246,13 @@ function devPlayTrick(trick) {
 }
 
 function nextAction() {
+  // Nobody has touched the machine for a while: sleep until they do (music keeps the pet awake).
+  if (petConfig?.petModel === 'clawd' && !mirrorTrick() && powerMonitor.getSystemIdleTime() >= SLEEP_AFTER_S) {
+    startTrick('sleep');
+    frames = Infinity;
+    return;
+  }
+
   // User is away from the machine: stay put instead of wandering (also saves the 30ms tick work).
   if (activity === 'away') {
     startIdle();
@@ -290,7 +301,7 @@ function nextAction() {
   // Cat/sheep skip coffee/music/code/surf/soccer tricks per user request; keep the full set for Clawd.
   // "butterfly" (pounce-at-a-butterfly) is cat-only — the prop only exists in the cat template.
   const tricks = petConfig?.petModel === 'clawd'
-    ? ['code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee']
+    ? ['code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee', 'stretch']
     : petConfig?.petModel === 'cat'
       ? ['jump', 'climb', 'think', 'butterfly']
       : ['jump', 'climb', 'think'];
@@ -320,6 +331,15 @@ function startTrick(trick) {
       state = 'code';
       codePhase = 'prep';
       frames = codePhaseFrames('prep');
+      break;
+    case 'sleep':
+      state = 'sleep';
+      facing = 1; // the Z's only read the right way round unflipped
+      frames = 400; // a replay from the menu; a real nap sets Infinity
+      break;
+    case 'stretch':
+      state = 'stretch';
+      frames = STRETCH_FRAMES;
       break;
     case 'coffee':
       state = 'coffee';
@@ -366,6 +386,8 @@ function tick() {
   }
 
   const by = baseY();
+
+  if (state === 'sleep' && frames === Infinity && powerMonitor.getSystemIdleTime() < 2) startTrick('stretch');
 
   if (!dragging && !patting && !fleeing && DODGEABLE.has(state) &&
       cur.x > currentX - DODGE_MARGIN && cur.x < currentX + PET_W + DODGE_MARGIN &&
@@ -420,7 +442,7 @@ function tick() {
         currentY += (dy / dist) * ROCKET_SPEED;
       }
     }
-  } else if (patting && ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'pat'].includes(state)) {
+  } else if (patting && ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'pat', 'sleep', 'stretch'].includes(state)) {
     state = 'pat';
     currentY = by;
   } else if (state === 'pat') {
@@ -511,7 +533,8 @@ function tick() {
     } catch {}
   }
 
-  const nextDelay = !dragging && STATIONARY.has(state) ? SLOW_MS : FAST_MS;
+  let nextDelay = !dragging && STATIONARY.has(state) ? SLOW_MS : FAST_MS;
+  if (state === 'code' && codePhase !== 'typing') nextDelay = Math.max(FAST_MS, Math.min(nextDelay, frames * FAST_MS));
   scheduledDelay = nextDelay;
   setTimeout(tick, nextDelay);
 }
@@ -667,6 +690,8 @@ function buildTrayMenu() {
             { label: 'Replay: lướt ván', click: () => devPlayTrick('surf') },
             { label: 'Replay: uống cà phê', click: () => devPlayTrick('coffee') },
             { label: 'Replay: đá bóng', click: () => devPlayTrick('soccer') },
+            { label: 'Replay: ngủ gật', click: () => devPlayTrick('sleep') },
+            { label: 'Replay: vươn vai', click: () => devPlayTrick('stretch') },
           ],
         },
       ]),

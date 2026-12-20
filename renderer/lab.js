@@ -12,7 +12,7 @@
   const CENTER_COL = 24;       // sprite centre line (x = 40) is the edge between col 23 and col 24
 
   const STATES = ['idle', 'walk', 'jump', 'think', 'pat', 'held', 'rocket', 'fall', 'fall-chute', 'fall-scared', 'land', 'relax',
-                  'surf', 'climb', 'code', 'music', 'soccer', 'coffee', 'butterfly'];
+                  'surf', 'climb', 'code', 'music', 'soccer', 'coffee', 'butterfly', 'sleep', 'stretch'];
   // Body classes each lab state turns on: the clip key is built from these (e.g. fall-chute -> "fall.chute").
   const KEY_OF = { 'fall-chute': 'fall.chute', 'fall-scared': 'fall.scared' };
 

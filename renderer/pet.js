@@ -11,7 +11,7 @@ const CODE_GROUPS = {
   'cs-look': new Set(['sit', 'typing', 'up', 'carry']),
   'cs-open': new Set(['land', 'ears', 'sit', 'typing', 'up']),
 };
-const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'music', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'coffee', 'butterfly'];
+const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'music', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'coffee', 'butterfly', 'sleep', 'stretch'];
 
 function scheduleBlink() {
   const delay = 3500 + Math.random() * 4000;
