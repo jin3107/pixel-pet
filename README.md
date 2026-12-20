@@ -33,7 +33,7 @@ Pick Clawd, a cat or a sheep. It walks, plays, checks in on you, and can borrow 
 <table align="center">
   <tr>
     <td align="center" width="25%"><h3>3</h3>pets to choose from</td>
-    <td align="center" width="25%"><h3>8</h3>tricks for Clawd</td>
+    <td align="center" width="25%"><h3>9</h3>tricks for Clawd</td>
     <td align="center" width="25%"><h3>0</h3>telemetry, accounts<br>or ads</td>
     <td align="center" width="25%"><h3>MIT</h3>free and open source</td>
   </tr>
@@ -45,8 +45,10 @@ Pick Clawd, a cat or a sheep. It walks, plays, checks in on you, and can borrow 
   what is underneath, and it sidesteps your pointer when you come close.
 - **It feels alive.** It wanders the taskbar, breaks into tricks on its own, and walks over to your
   cursor when the mouse has been still for a while.
+- **It naps.** Leave the mouse and keyboard alone for three minutes and Clawd dozes off, then stretches
+  when you come back.
 - **It looks after you.** A short check-in now and then: drink water, stretch, rest your eyes.
-- **It is all pixels.** Every frame is hand-placed rectangles painted on one grid, sharp at any
+- **It is all pixels.** Every frame is flat rectangles painted on one grid, sharp at any
   display scale.
 
 If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
@@ -66,6 +68,12 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
     <td width="25%" valign="top"><img src="docs/media/music.gif" alt="Clawd playing at a DJ desk"><br><b>DJ set</b><br>Headphones on, desk out, head nodding.</td>
     <td width="25%" valign="top"><img src="docs/media/soccer.gif" alt="Clawd juggling a ball"><br><b>Keepy-uppy</b><br>Juggles a ball off its head and arms.</td>
   </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/walk.gif" alt="Clawd walking sideways"><br><b>Walk</b><br>Scuttles sideways along the taskbar.</td>
+    <td width="25%" valign="top"><img src="docs/media/sleep.gif" alt="Clawd dozing off"><br><b>Nap time</b><br>Sinks down and snores after three idle minutes.</td>
+    <td width="25%" valign="top"><img src="docs/media/stretch.gif" alt="Clawd stretching"><br><b>Stretch</b><br>Wakes up with a long stretch, and sometimes stretches just because.</td>
+    <td width="25%"></td>
+  </tr>
 </table>
 
 On first launch it asks which companion you want. **Hover its head** to pet it (hearts), **click and
@@ -75,11 +83,11 @@ hold** to pick it up.
 
 | | Tricks |
 | --- | --- |
-| **Clawd** (the crab) | `code` (sits down to type on a laptop), `music` (DJs with headphones), `soccer` (juggles a ball), `surf` (rides a board along the taskbar), `coffee`, `jump`, `climb`, `think` |
+| **Clawd** (the crab) | `code` (sits down to type on a laptop), `music` (DJs with headphones), `soccer` (juggles a ball), `surf` (rides a board along the taskbar), `coffee`, `jump`, `climb`, `think`, `stretch`, plus a nap when you are away |
 | **Cat** | `jump`, `climb`, `think`, and `butterfly` (crouches, tracks a butterfly, pounces) |
 | **Sheep** | `jump`, `climb`, `think` |
 
-All three are built the same way: hand-placed pixel rectangles on one grid (no
+All three are built the same way: pixel rectangles on one grid (no
 images), so they blink, walk, dangle when picked up, get happy `^ ^` eyes when
 petted, `X` eyes when dropped, and open a parachute.
 
