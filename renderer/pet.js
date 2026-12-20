@@ -11,7 +11,7 @@ const CODE_GROUPS = {
   'cs-look': new Set(['sit', 'typing', 'up', 'carry']),
   'cs-open': new Set(['land', 'ears', 'sit', 'typing', 'up']),
 };
-const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'music', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'coffee', 'butterfly', 'sleep', 'stretch'];
+const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'music', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'coffee', 'sleep', 'stretch'];
 
 function scheduleBlink() {
   const delay = 3500 + Math.random() * 4000;
@@ -25,35 +25,22 @@ function scheduleBlink() {
   }, delay);
 }
 
-// ?preview=<model> runs the sprite on its own (used by the model picker): no IPC, just a looping set of poses.
-const previewModel = new URLSearchParams(location.search).get('preview') || (new URLSearchParams(location.search).get('lab') ? 'clawd' : null);
+// ?lab=1: the Frame Lab drives the sprite itself (no IPC).
 const labMode = !!new URLSearchParams(location.search).get('lab');
-const PREVIEW_LOOP = [['idle', 2600], ['walk', 2600], ['jump', 1300], ['think', 2600]];
-
-function runPreview(apply) {
-  let i = 0;
-  const step = () => {
-    const [state, ms] = PREVIEW_LOOP[i++ % PREVIEW_LOOP.length];
-    apply({ state, facing: 1, careMsg: false });
-    setTimeout(step, ms);
-  };
-  step();
-}
 
 async function init() {
-  const model = previewModel || await window.petAPI.getModel();
-  document.body.classList.add(`model-${model}`);
+  document.body.classList.add('model-clawd');
 
   // Use innerHTML on the SVG element so content is parsed in SVG namespace
   // (template elements parse SVG as HTML nodes — wrong namespace, won't render)
-  const scriptEl = document.getElementById(`tpl-${model}`);
+  const scriptEl = document.getElementById('tpl-clawd');
   creature.innerHTML = scriptEl.textContent;
 
   flipGroup = document.getElementById('flip-group');
   // Rocket pack goes first so the body and arms draw over the pods.
   flipGroup.insertAdjacentHTML('afterbegin', document.getElementById('tpl-rocket').textContent);
   headZone = document.getElementById('head-zone');
-  if (model === 'clawd') window.ClawdPose.attach(flipGroup);
+  window.ClawdPose.attach(flipGroup);
   // Hard-pixel repaint of the SVG onto a canvas (see pixel.js); the SVG stays as the hidden, still-interactive simulation.
   window.PixelRenderer?.start(creature);
 
@@ -90,12 +77,6 @@ async function init() {
     const tag = document.createElement('script');
     tag.src = 'lab.js';
     document.body.appendChild(tag);
-    return;
-  }
-  if (previewModel) {
-    document.body.classList.add('preview');
-    runPreview(applyState);
-    scheduleBlink();
     return;
   }
   window.petAPI.onState(applyState);

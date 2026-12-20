@@ -55,7 +55,7 @@ executable. Regenerate that file if you change `renderer/app-icon.png`.
 ```
 main.js                Electron main process: windows, the 30 ms state-machine
                         loop (tick), drag/pat IPC, care-message scheduling,
-                        tray menu, settings and picker windows
+                        tray menu and settings window
 brain.js               Mini brain: OpenAI-compatible request, whitelist,
                         cooldown/backoff, connection test
 config.js              pet-config.json load/save, API-key encryption, one-time
@@ -65,18 +65,15 @@ awareness/             Optional foreground-app observer (observer, in-memory
 preload.js             contextBridge for the pet renderer (petAPI)
 bubblePreload.js       ... for the speech-bubble window
 settingsPreload.js     ... for the settings window
-modelPickerPreload.js  ... for the picker window
 renderer/
   index.html           One <svg id="creature"> mount plus one
-                        <script type="text/svg-template" id="tpl-*"> per pet
-                        (clawd / cat / sheep); pet.js swaps the right one in
-  pet.js               Applies state classes, wires up drag/hover; also the
-                        ?preview=<model> mode used by the picker
-  model-picker.html/js Pet picker with live preview
+                        <script type="text/svg-template" id="tpl-*"> for Clawd
+                        and one for the rocket; pet.js drops them in
+  pet.js               Applies state classes, wires up drag/hover
   settings.html/js     Settings window (General and Mini brain tabs)
   bubble.html/js       The speech-bubble overlay
   css/
-    ui.css             Shared look of the picker and settings windows
+    ui.css             Look of the settings window
     base.css           Layout, cursors, transform origins, hidden groups
     states.css         One body.<state> block per state or trick
     keyframes.css      All @keyframes
@@ -97,13 +94,12 @@ A few things that help:
 
 - **Keep the sprites pixel-accurate.** Plain axis-aligned `<rect>` elements, no
   rounded corners, no smooth easing on movement (use `steps(1)`, not
-  `ease-in-out`). The three pets share one grid: columns at `x = 10 + 7.5k`,
+  `ease-in-out`). The sprite sits on one grid: columns at `x = 10 + 7.5k`,
   rows at `y = 2.5 + 7.5j`, feet on `y = 55`, facing right. Keep dark colours
   mid-tone so they stay visible on a dark taskbar.
-- **New tricks** go in the `tricks` array in `nextAction()` (`main.js`). Gate
-  them by `petConfig.petModel` if the trick needs props a pet does not have, add a
+- **New tricks** go in the `tricks` array in `nextAction()` (`main.js`). Add a
   matching `body.<state>` block in `renderer/css/states.css`, and add the state to
-  that pet's list in `brain.js` so Mini brain can choose it.
+  the list in `brain.js` so Mini brain can choose it.
 - **Test by running it** (`npm start`) and watching the pet on your desktop
   before opening a PR. This is a visual project, so screenshots or GIFs in the PR
   description help a lot.

@@ -9,12 +9,8 @@ const TIMEOUT_MS = 8000;
 const DECISION_TTL_MS = 20 * 1000;
 const HISTORY = 4;
 
-// Same sets nextAction() rolls from, so the brain can never ask for a prop the current sprite does not have.
-const STATES_BY_MODEL = {
-  clawd: ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee'],
-  cat: ['idle', 'walk', 'jump', 'climb', 'think', 'butterfly'],
-  sheep: ['idle', 'walk', 'jump', 'climb', 'think'],
-};
+// The same set nextAction() rolls from, plus idle and walk.
+const STATES = ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee'];
 
 let settings = { enabled: false, apiKey: '', model: DEFAULT_MODEL, endpoint: DEFAULT_ENDPOINT };
 let pending = false;
@@ -54,10 +50,6 @@ function reset() {
   decision = null;
 }
 
-function allowedStates(model) {
-  return STATES_BY_MODEL[model] || STATES_BY_MODEL.clawd;
-}
-
 // True when a new request may go out. During cooldown/pending/error backoff the caller just runs its own state machine.
 function ready(now = Date.now()) {
   return isOn() && !pending && now >= busyUntil;
@@ -73,7 +65,7 @@ function take(now = Date.now()) {
 
 function buildPrompt(ctx, states, sayAllowed) {
   const system =
-    `You are the tiny brain of "${ctx.petName}", a ${ctx.model} pixel desktop pet. ` +
+    `You are the tiny brain of "${ctx.petName}", a crab pixel desktop pet. ` +
     `Pick what the pet does next. Reply with JSON only: {"state": <one of ${JSON.stringify(states)}>, "say": <string or null>}. ` +
     'Prefer variety and do not repeat your recent choices. ' +
     (sayAllowed
@@ -142,7 +134,7 @@ async function test(conf) {
 function request(ctx) {
   if (!ready()) return;
   const now = Date.now();
-  const states = allowedStates(ctx.model);
+  const states = STATES;
   // The odds are rolled here, not left to the model: asked for "about 1 in 5", an LLM just answers null every time.
   const sayAllowed = now - lastSayAt >= SAY_COOLDOWN_MS && Math.random() < SAY_CHANCE;
   pending = true;
@@ -179,4 +171,4 @@ function request(ctx) {
     });
 }
 
-module.exports = { configure, isOn, isConfigured, ready, request, take, test, allowedStates, DEFAULT_MODEL, DEFAULT_ENDPOINT };
+module.exports = { configure, isOn, isConfigured, ready, request, take, test, STATES, DEFAULT_MODEL, DEFAULT_ENDPOINT };

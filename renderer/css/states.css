@@ -666,36 +666,6 @@ body.think .arm-r {
   animation: arm-sway-r 1.8s ease-in-out infinite;
 }
 
-body.butterfly #butterfly {
-  display: inline;
-  animation: butterfly-flit 2s ease-in-out infinite;
-}
-
-body.butterfly .wing-l {
-  animation: wing-flap-l 0.15s steps(1) infinite;
-}
-
-body.butterfly .wing-r {
-  animation: wing-flap-r 0.15s steps(1) infinite;
-}
-
-body.butterfly #bob-group {
-  animation: pounce-cycle 2s ease-in-out infinite;
-}
-
-/* only the front paw swipes at the butterfly; the other legs stand still */
-body.butterfly .leg {
-  animation: none;
-}
-
-body.butterfly .paw {
-  animation: paw-swipe 2s ease-in-out infinite;
-}
-
-body.butterfly .tail {
-  animation: tail-flick 0.5s steps(1) infinite;
-}
-
 
 /* ── Clawd rocket (measured): own pods, wide eyes, arms stay put, legs tucked ── */
 body.model-clawd.rocket #rocket {
