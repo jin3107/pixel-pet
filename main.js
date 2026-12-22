@@ -28,6 +28,8 @@ const PET_BODY_H = 42; // the part of the window the pet itself fills (dodging o
 const GROUND_PAD = 4;
 const WALK_SPEED = 1.6;
 const SURF_SPEED = 4.5;
+const SKATE_SPEED = 2;
+const SKATE_STOP_FRAMES = 17; // the clip's last half second, where it stands still
 const ROCKET_CHANCE = 0.2;   // share of releases that launch the rocket pack
 const ROCKET_SPEED = 10;     // px per tick
 const ROCKET_WARMUP = 8;     // ticks of ignition before lift-off
@@ -58,6 +60,7 @@ const EMOTE_NAMES = Object.keys(EMOTES);
 const FAST_MS = 30;
 const SLOW_MS = 150;
 const STATIONARY = new Set(['idle', 'jump', 'code', 'soccer', 'pat', 'think', 'sleep', 'stretch', ...EMOTE_NAMES]);
+STATIONARY.delete('skate'); // glides along the taskbar, so it needs the fast tick
 
 let win;
 let bubbleWin;
@@ -121,6 +124,7 @@ const codePhaseFrames = (phase) => (phase === 'typing' ? 250 + Math.random() * 2
 const DODGE_MARGIN = 8;
 const DODGE_DIST = 260;
 const DODGEABLE = new Set(['idle', 'code', 'jump', 'soccer', 'think', 'walk', ...EMOTE_NAMES]);
+DODGEABLE.delete('skate');
 
 function workArea() {
   return screen.getPrimaryDisplay().workArea;
@@ -235,7 +239,7 @@ function mirrorTrick() {
 // Random tricks are dealt like a deck of cards: nothing comes back until the rest has had its turn.
 const TRICKS = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...RANDOM];
 const HOLIDAY_COPIES = 3; // so the day's special turns up a few times per deck
-const RARE_TRICKS = new Set(['breakdance', 'confetti', 'spark', 'desktop']); // the showy ones join every other deck
+const RARE_TRICKS = new Set(['breakdance', 'confetti', 'spark', 'desktop', 'snowman', 'skate']); // the showy ones join every other deck
 let deck = [];
 let deckCount = 0;
 let recentTricks = [];
@@ -369,6 +373,11 @@ function startTrick(trick) {
   if (EMOTES[trick]) {
     state = trick;
     frames = durationMs(EMOTES[trick]) / FAST_MS;
+    if (trick === 'skate') {
+      // set off towards the side with more room
+      const wa = workArea();
+      facing = currentX + PET_W / 2 < wa.x + wa.width / 2 ? 1 : -1;
+    }
     return;
   }
   switch (trick) {
@@ -517,6 +526,11 @@ function tick() {
     }
   } else {
     currentY = by;
+    if (state === 'skate' && frames > SKATE_STOP_FRAMES) {
+      const next = currentX + facing * SKATE_SPEED;
+      currentX = clampX(next);
+      if (currentX !== next) facing = -facing; // turn back at the edge of the screen
+    }
     frames -= scheduledDelay / FAST_MS;
     if (frames <= 0) {
       if (state === 'idle') nextAction();
