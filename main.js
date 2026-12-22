@@ -49,8 +49,8 @@ const LOGIN_START_DELAY_MS = 45 * 1000;
 const SETTINGS_W = 560;
 const SETTINGS_H = 620;
 const BUBBLE_W = 220;
-// Rows of the pixel grid from the ground to the top of the light bulb Clawd holds while talking: the text goes above it.
-const TALK_ROWS = 30;
+// Rows of the pixel grid from the ground to the top of Clawd's raised claw in the talking pose: the text goes above it.
+const TALK_ROWS = 22;
 
 const { EMOTES, RANDOM, durationMs, occasion } = require('./renderer/emotes');
 
