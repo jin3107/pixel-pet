@@ -68,6 +68,7 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
     <td width="25%" valign="top"><img src="docs/media/code.gif" alt="Clawd typing on a laptop"><br><b>Coding</b><br>Pulls out a laptop, sits down and types.</td>
     <td width="25%" valign="top"><img src="docs/media/hula.gif" alt="Clawd dancing a hula"><br><b>Hula</b><br>Puts on a grass skirt and sways.</td>
     <td width="25%" valign="top"><img src="docs/media/soccer.gif" alt="Clawd juggling a ball"><br><b>Keepy-uppy</b><br>Juggles a ball off its head and arms.</td>
+    <td width="25%" valign="top"><img src="docs/media/pat.gif" alt="Clawd with happy eyes and little hearts"><br><b>Pet it</b><br>Hover its head for happy eyes and hearts.</td>
   </tr>
   <tr>
     <td width="25%" valign="top"><img src="docs/media/walk.gif" alt="Clawd walking sideways"><br><b>Walk</b><br>Scuttles sideways along the taskbar.</td>
@@ -79,18 +80,39 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
     <td width="25%" valign="top"><img src="docs/media/breakdance.gif" alt="Clawd breakdancing"><br><b>Breakdance</b><br>Spins on its head and lands on its feet.</td>
     <td width="25%" valign="top"><img src="docs/media/confetti.gif" alt="Clawd popping confetti"><br><b>Confetti</b><br>Throws a little party.</td>
     <td width="25%" valign="top"><img src="docs/media/point.gif" alt="Clawd pointing"><br><b>Look there</b><br>Points at your cursor when it has been resting nearby.</td>
-    <td width="25%" valign="top"><img src="docs/media/noel.gif" alt="Clawd waving in a Santa hat"><br><b>Christmas</b><br>A Santa hat from 15 December.</td>
+    <td width="25%" valign="top"><img src="docs/media/jump.gif" alt="Clawd jumping"><br><b>Jump</b><br>A quick hop on the spot.</td>
   </tr>
   <tr>
+    <td width="25%" valign="top"><img src="docs/media/climb.gif" alt="Clawd going up and down"><br><b>Climb</b><br>Climbs up, hangs around, then comes down.</td>
+    <td width="25%" valign="top"><img src="docs/media/think.gif" alt="Clawd thinking under a light bulb"><br><b>Thinking</b><br>Mulls something over under a light bulb.</td>
+    <td width="25%" valign="top"><img src="docs/media/dance.gif" alt="Clawd dancing"><br><b>Dance</b><br>Busts a few moves.</td>
+    <td width="25%" valign="top"><img src="docs/media/sway.gif" alt="Clawd swaying from side to side"><br><b>Sway</b><br>Rocks gently from side to side.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/happyjump.gif" alt="Clawd jumping for joy"><br><b>Happy jump</b><br>Leaps for joy.</td>
+    <td width="25%" valign="top"><img src="docs/media/excited.gif" alt="Clawd wiggling with excitement"><br><b>Excited</b><br>Cannot keep still.</td>
+    <td width="25%" valign="top"><img src="docs/media/meditate.gif" alt="Clawd meditating"><br><b>Meditate</b><br>Closes its eyes and floats into calm.</td>
+    <td width="25%" valign="top"><img src="docs/media/lightbulb.gif" alt="Clawd having an idea"><br><b>Bright idea</b><br>A light bulb goes on.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/spark.gif" alt="Clawd holding a sparkler"><br><b>Spark</b><br>Lights a sparkler.</td>
+    <td width="25%" valign="top"><img src="docs/media/desktop.gif" alt="Clawd typing on a desktop computer"><br><b>Desktop</b><br>Sits at a tiny retro computer.</td>
+    <td width="25%" valign="top"><img src="docs/media/facepalm.gif" alt="Clawd facepalming"><br><b>Facepalm</b><br>One of those days.</td>
+    <td width="25%" valign="top"><img src="docs/media/disappointed.gif" alt="Clawd looking disappointed"><br><b>Disappointed</b><br>Droops for a moment.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/dizzy.gif" alt="Clawd with spiral eyes"><br><b>Dizzy</b><br>Spiral eyes and wobbly legs.</td>
+    <td width="25%" valign="top"><img src="docs/media/lookaround.gif" alt="Clawd looking around"><br><b>Look around</b><br>Checks what is going on.</td>
+    <td width="25%" valign="top"><img src="docs/media/noel.gif" alt="Clawd waving in a Santa hat"><br><b>Christmas</b><br>A Santa hat from 15 December.</td>
     <td width="25%" valign="top"><img src="docs/media/tet.gif" alt="Clawd dancing in a red turban"><br><b>Tết</b><br>A red turban over the Lunar New Year.</td>
+  </tr>
+  <tr>
     <td width="25%" valign="top"><img src="docs/media/trungthu.gif" alt="Clawd swaying with a star lantern"><br><b>Mid-Autumn</b><br>Carries a star lantern.</td>
+    <td width="25%"></td>
     <td width="25%"></td>
     <td width="25%"></td>
   </tr>
 </table>
-
-Also in the mix: dancing, meditating, a light-bulb moment, lighting a spark, typing on a desktop
-computer, a facepalm, dizzy eyes and more.
 
 **Hover its head** to pet it (hearts), **click and
 hold** to pick it up.
