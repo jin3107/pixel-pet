@@ -23,6 +23,8 @@ Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an 
 
 [All releases](https://github.com/jin3107/pixel-pet/releases) · [Build from source](#building-from-source)
 
+Once installed, the tray menu (**Kiểm tra cập nhật**) fetches new versions for you.
+
 </div>
 
 > [!NOTE]
@@ -46,6 +48,7 @@ Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an 
   cursor when the mouse has been still for a while.
 - **It naps.** Leave the mouse and keyboard alone for three minutes and Clawd dozes off, then stretches
   when you come back.
+- **It knows the date.** Around Christmas, Tết and the Mid-Autumn Festival it dresses up.
 - **It looks after you.** A short check-in now and then: drink water, stretch, rest your eyes.
 - **It is all pixels.** Every frame is flat rectangles painted on one grid, sharp at any
   display scale.
@@ -75,6 +78,12 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
   <tr>
     <td width="25%" valign="top"><img src="docs/media/breakdance.gif" alt="Clawd breakdancing"><br><b>Breakdance</b><br>Spins on its head and lands on its feet.</td>
     <td width="25%" valign="top"><img src="docs/media/confetti.gif" alt="Clawd popping confetti"><br><b>Confetti</b><br>Throws a little party.</td>
+    <td width="25%" valign="top"><img src="docs/media/point.gif" alt="Clawd pointing"><br><b>Look there</b><br>Points at your cursor when it has been resting nearby.</td>
+    <td width="25%" valign="top"><img src="docs/media/noel.gif" alt="Clawd waving in a Santa hat"><br><b>Christmas</b><br>A Santa hat from 15 December.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/tet.gif" alt="Clawd dancing in a red turban"><br><b>Tết</b><br>A red turban over the Lunar New Year.</td>
+    <td width="25%" valign="top"><img src="docs/media/trungthu.gif" alt="Clawd swaying with a star lantern"><br><b>Mid-Autumn</b><br>Carries a star lantern.</td>
     <td width="25%"></td>
     <td width="25%"></td>
   </tr>

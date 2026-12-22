@@ -5,6 +5,7 @@ const {
 } = require('./config');
 const awareness = require('./awareness');
 const brain = require('./brain');
+const updates = require('./updates');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -51,7 +52,7 @@ const BUBBLE_W = 220;
 // Rows of the pixel grid from the ground to the top of the light bulb Clawd holds while talking: the text goes above it.
 const TALK_ROWS = 30;
 
-const { EMOTES, durationMs } = require('./renderer/emotes');
+const { EMOTES, RANDOM, durationMs, occasion } = require('./renderer/emotes');
 
 const EMOTE_NAMES = Object.keys(EMOTES);
 const FAST_MS = 30;
@@ -232,17 +233,22 @@ function mirrorTrick() {
 }
 
 // Random tricks are dealt like a deck of cards: nothing comes back until the rest has had its turn.
-const TRICKS = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...EMOTE_NAMES];
+const TRICKS = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...RANDOM];
+const HOLIDAY_COPIES = 3; // so the day's special turns up a few times per deck
 const RARE_TRICKS = new Set(['breakdance', 'confetti', 'spark', 'desktop']); // the showy ones join every other deck
 let deck = [];
 let deckCount = 0;
 let recentTricks = [];
 let justPerformed = false;
+let pointedAt = 0; // the cursor rest already pointed out
+const POINT_REACH = 220;
 
 function drawTrick() {
   if (!deck.length) {
     const withRare = deckCount++ % 2 === 1;
     deck = TRICKS.filter((t) => withRare || !RARE_TRICKS.has(t));
+    const holiday = occasion();
+    if (holiday) deck.push(...Array(HOLIDAY_COPIES).fill(holiday));
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -299,6 +305,14 @@ function nextAction() {
 
   const afk = Date.now() - lastCursorMove > AFK_MS;
   if (afk) {
+    // Standing near a resting cursor: point it out, once per rest.
+    const off = lastCursor.x - (currentX + PET_W / 2);
+    if (pointedAt !== lastCursorMove && Math.abs(off) > PET_W / 2 && Math.abs(off) < POINT_REACH) {
+      pointedAt = lastCursorMove;
+      facing = off > 0 ? 1 : -1;
+      startTrick('point');
+      return;
+    }
     if (Math.random() < 0.25) {
       state = 'jump';
       frames = 40;
@@ -712,6 +726,7 @@ function buildTrayMenu() {
       ]),
       { type: 'separator' },
       { label: `Version ${app.getVersion()}`, enabled: false },
+      updates.menuItem(),
       { label: 'Exit', click: () => app.quit() },
     ])
   );
@@ -868,6 +883,7 @@ app.whenReady().then(() => {
   applyConfig(config);
   const delay = loginSettings.wasOpenedAtLogin ? LOGIN_START_DELAY_MS : 0;
   setTimeout(startApp, delay);
+  updates.start({ changed: () => tray && buildTrayMenu(), say: showCareMessage });
 });
 
 app.on('window-all-closed', () => app.quit());
