@@ -95,7 +95,9 @@ let tickN = 0;
 let fleeing = false;
 let activity = 'other'; // latest category from the awareness observer
 
-const MIRROR_TRICK = { coding: 'code', music: 'dance' };
+const MIRROR_TRICK = { coding: 'code' };
+const MUSIC_TRICKS = ['dance', 'hula', 'sway']; // taken in turn while music plays
+let musicTurn = 0;
 const MIRROR_CHANCE = 0.7;
 // States that are safe to cut short; think (bubble), fall, climb, held and pat are left to finish.
 const REACT_INTERRUPTIBLE = new Set(['idle', 'walk', 'jump', 'soccer', 'surf', 'code', 'stretch', ...EMOTE_NAMES]);
@@ -225,7 +227,32 @@ function startIdle() {
 }
 
 function mirrorTrick() {
+  if (activity === 'music') return MUSIC_TRICKS[musicTurn % MUSIC_TRICKS.length];
   return MIRROR_TRICK[activity] || null;
+}
+
+// Random tricks are dealt like a deck of cards: nothing comes back until the rest has had its turn.
+const TRICKS = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...EMOTE_NAMES];
+const RARE_TRICKS = new Set(['breakdance', 'confetti', 'spark', 'desktop']); // the showy ones join every other deck
+let deck = [];
+let deckCount = 0;
+let recentTricks = [];
+let justPerformed = false;
+
+function drawTrick() {
+  if (!deck.length) {
+    const withRare = deckCount++ % 2 === 1;
+    deck = TRICKS.filter((t) => withRare || !RARE_TRICKS.has(t));
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // Cards are taken from the end, so the ones just shown go to the front of the new deck.
+    deck.sort((a, b) => recentTricks.includes(b) - recentTricks.includes(a));
+  }
+  const trick = deck.pop();
+  recentTricks = [...recentTricks, trick].slice(-5);
+  return trick;
 }
 
 // When the user's activity changes, switch right away instead of waiting for the next idle roll.
@@ -285,18 +312,26 @@ function nextAction() {
   // Mirror what the user is doing most of the time, but keep some wandering so it does not look frozen.
   const mirror = mirrorTrick();
   if (mirror && Math.random() < MIRROR_CHANCE) {
+    if (activity === 'music') musicTurn++;
     startTrick(mirror);
     return;
   }
 
-  if (Math.random() < 0.45) {
-    state = 'walk';
-    targetX = pickTarget(40);
+  // A breather between performances: after a trick comes a stroll or a rest, never another trick straight away.
+  if (justPerformed || Math.random() < 0.45) {
+    const rest = justPerformed && Math.random() < 0.3;
+    justPerformed = false;
+    if (rest) {
+      startIdle();
+    } else {
+      state = 'walk';
+      targetX = pickTarget(40);
+    }
     return;
   }
 
-  const tricks = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...EMOTE_NAMES];
-  startTrick(tricks[Math.floor(Math.random() * tricks.length)]);
+  justPerformed = true;
+  startTrick(drawTrick());
 }
 
 // Returns false when the decision cannot be applied (the caller then falls back to the state machine).
