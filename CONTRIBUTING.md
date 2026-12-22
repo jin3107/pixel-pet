@@ -50,6 +50,9 @@ section of `package.json`) and copies it next to the project folder. An
 `afterPack` hook (`scripts/afterPack.js`) embeds `build/icon.ico` into the app
 executable. Regenerate that file if you change `renderer/app-icon.png`.
 
+The app updates itself from GitHub Releases, so a release must carry
+`dist/pixel-pet.exe`, `dist/pixel-pet.exe.blockmap` and `dist/latest.yml`.
+
 ## Project structure
 
 ```
@@ -58,6 +61,7 @@ main.js                Electron main process: windows, the 30 ms state-machine
                         tray menu and settings window
 brain.js               Mini brain: OpenAI-compatible request, whitelist,
                         cooldown/backoff, connection test
+updates.js             update check and install from GitHub Releases
 config.js              pet-config.json load/save, API-key encryption, one-time
                         migration from the old app-data folder
 awareness/             Optional foreground-app observer (observer, in-memory

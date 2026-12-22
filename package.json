@@ -11,7 +11,7 @@
   "scripts": {
     "start": "electron .",
     "lab": "node scripts/lab-server.js",
-    "dist": "electron-builder --win nsis && node scripts/postbuild.js"
+    "dist": "electron-builder --win nsis --publish never && node scripts/postbuild.js"
   },
   "devDependencies": {
     "electron": "^45.3.1",
@@ -30,6 +30,7 @@
       "main.js",
       "config.js",
       "brain.js",
+      "updates.js",
       "awareness/**",
       "preload.js",
       "bubblePreload.js",
@@ -51,6 +52,11 @@
       "artifactName": "pixel-pet.exe",
       "uninstallDisplayName": "${productName} ${version}"
     },
+    "publish": {
+      "provider": "github",
+      "owner": "jin3107",
+      "repo": "pixel-pet"
+    },
     "directories": {
       "output": "dist"
     }
@@ -63,5 +69,8 @@
     "cross-spawn": "^7.1.1",
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
     "semver@>=7.0.0 <7.8.6": "^7.8.6"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

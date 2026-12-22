@@ -10,7 +10,7 @@ const DECISION_TTL_MS = 20 * 1000;
 const HISTORY = 4;
 
 // The same set nextAction() rolls from, plus idle and walk.
-const STATES = ['idle', 'walk', 'code', 'jump', 'soccer', 'climb', 'surf', 'think', ...Object.keys(require('./renderer/emotes').EMOTES)];
+const STATES = ['idle', 'walk', 'code', 'jump', 'soccer', 'climb', 'surf', 'think', ...require('./renderer/emotes').RANDOM];
 
 let settings = { enabled: false, apiKey: '', model: DEFAULT_MODEL, endpoint: DEFAULT_ENDPOINT };
 let pending = false;
