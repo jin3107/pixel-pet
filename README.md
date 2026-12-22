@@ -34,7 +34,7 @@ Once installed, the tray menu (**Kiểm tra cập nhật**) fetches new versions
 
 <table align="center">
   <tr>
-    <td align="center" width="33%"><h3>23</h3>tricks for Clawd</td>
+    <td align="center" width="33%"><h3>25</h3>tricks for Clawd</td>
     <td align="center" width="33%"><h3>0</h3>telemetry, accounts<br>or ads</td>
     <td align="center" width="33%"><h3>MIT</h3>free and open source</td>
   </tr>
@@ -103,13 +103,13 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
   <tr>
     <td width="25%" valign="top"><img src="docs/media/dizzy.gif" alt="Clawd with spiral eyes"><br><b>Dizzy</b><br>Spiral eyes and wobbly legs.</td>
     <td width="25%" valign="top"><img src="docs/media/lookaround.gif" alt="Clawd looking around"><br><b>Look around</b><br>Checks what is going on.</td>
-    <td width="25%" valign="top"><img src="docs/media/noel.gif" alt="Clawd waving in a Santa hat"><br><b>Christmas</b><br>A Santa hat from 15 December.</td>
-    <td width="25%" valign="top"><img src="docs/media/tet.gif" alt="Clawd dancing in a red turban"><br><b>Tết</b><br>A red turban over the Lunar New Year.</td>
+    <td width="25%" valign="top"><img src="docs/media/snowman.gif" alt="Clawd building a snowman"><br><b>Snowman</b><br>Rolls up a snowman and dresses it.</td>
+    <td width="25%" valign="top"><img src="docs/media/skate.gif" alt="Clawd ice skating in a blue beanie"><br><b>Ice skating</b><br>Pulls on a beanie and glides about.</td>
   </tr>
   <tr>
+    <td width="25%" valign="top"><img src="docs/media/noel.gif" alt="Clawd waving in a Santa hat"><br><b>Christmas</b><br>A Santa hat from 15 December.</td>
+    <td width="25%" valign="top"><img src="docs/media/tet.gif" alt="Clawd dancing in a red turban"><br><b>Tết</b><br>A red turban over the Lunar New Year.</td>
     <td width="25%" valign="top"><img src="docs/media/trungthu.gif" alt="Clawd swaying with a star lantern"><br><b>Mid-Autumn</b><br>Carries a star lantern.</td>
-    <td width="25%"></td>
-    <td width="25%"></td>
     <td width="25%"></td>
   </tr>
 </table>
