@@ -26,8 +26,8 @@
   // seq = [first frame, last frame, times] played in order; the last frame is then held.
   const EMOTES = {
     wave: {"sprite":"Waving","seq":[[3,16,2]],"fps":12,"label":"vẫy tay"},
-    hula: {"sprite":"Hula","seq":[[0,53,2]],"fps":12,"label":"nhảy hula"},
-    dance: {"sprite":"DancingHappy","seq":[[4,5,1],[6,38,3]],"fps":12,"label":"nhảy múa"},
+    hula: {"sprite":"Hula","seq":[[0,53,1]],"fps":12,"label":"nhảy hula"},
+    dance: {"sprite":"DancingHappy","seq":[[4,5,1],[6,38,2]],"fps":12,"label":"nhảy múa"},
     breakdance: {"sprite":"BreakDancing","seq":[[2,148,1]],"fps":14,"label":"breakdance"},
     confetti: {"sprite":"Confetti","seq":[[2,33,1]],"fps":12,"label":"pháo giấy"},
     happyjump: {"sprite":"JumpingHappy","seq":[[3,20,1]],"fps":14,"label":"nhảy mừng"},
@@ -35,7 +35,7 @@
     meditate: {"sprite":"Meditating","seq":[[2,59,1]],"fps":12,"label":"thiền"},
     lightbulb: {"sprite":"Lightbulb","seq":[[2,48,1]],"fps":12,"label":"loé ý tưởng"},
     spark: {"sprite":"Spark","seq":[[2,68,1]],"fps":13,"label":"châm ngòi"},
-    desktop: {"sprite":"Desktop","seq":[[2,14,1],[15,75,2],[76,87,1]],"fps":12,"label":"máy bàn"},
+    desktop: {"sprite":"Desktop","seq":[[2,14,1],[15,75,1],[76,87,1]],"fps":12,"label":"máy bàn"},
     facepalm: {"sprite":"Facepalm","seq":[[2,33,1]],"fps":12,"label":"che mặt"},
     disappointed: {"sprite":"Disappointed","seq":[[2,42,1]],"fps":12,"label":"thất vọng"},
     dizzy: {"sprite":"Dizzy","seq":[[0,40,1]],"fps":12,"label":"chóng mặt"},
