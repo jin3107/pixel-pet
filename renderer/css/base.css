@@ -84,17 +84,12 @@ body.preview #creature {
 #hearts,
 #eyes-h,
 #eyes-x,
-#headphones,
-#dj-table,
-#notes,
 #ball,
-#cup,
 #parachute,
 #rocket,
 #rocket-c,
 #dust,
-#arm-ext,
-#think-bubble {
+#arm-ext {
   display: none;
 }
 

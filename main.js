@@ -48,11 +48,15 @@ const LOGIN_START_DELAY_MS = 45 * 1000;
 const SETTINGS_W = 560;
 const SETTINGS_H = 620;
 const BUBBLE_W = 220;
-const HEAD_ANCHOR_Y = 33; // head position inside the window (the sprite is bottom-aligned, so it moved down with PET_H)
+// Rows of the pixel grid from the ground to the top of the light bulb Clawd holds while talking: the text goes above it.
+const TALK_ROWS = 30;
 
+const { EMOTES, durationMs } = require('./renderer/emotes');
+
+const EMOTE_NAMES = Object.keys(EMOTES);
 const FAST_MS = 30;
 const SLOW_MS = 150;
-const STATIONARY = new Set(['idle', 'jump', 'code', 'music', 'soccer', 'pat', 'think', 'coffee', 'sleep', 'stretch']);
+const STATIONARY = new Set(['idle', 'jump', 'code', 'soccer', 'pat', 'think', 'sleep', 'stretch', ...EMOTE_NAMES]);
 
 let win;
 let bubbleWin;
@@ -66,7 +70,6 @@ let state = 'idle';
 let frames = 60;
 let climbPhase = 'up';
 let codePhase = 'prep';
-let coffeePhase = 'lift';
 let fallChute = false;
 let fallScared = false;
 let landChute = false; // the soft landing in progress came from a parachute (collapsing canopy, longer squash)
@@ -92,10 +95,10 @@ let tickN = 0;
 let fleeing = false;
 let activity = 'other'; // latest category from the awareness observer
 
-const MIRROR_TRICK = { coding: 'code', music: 'music' };
+const MIRROR_TRICK = { coding: 'code', music: 'dance' };
 const MIRROR_CHANCE = 0.7;
 // States that are safe to cut short; think (bubble), fall, climb, held and pat are left to finish.
-const REACT_INTERRUPTIBLE = new Set(['idle', 'walk', 'jump', 'soccer', 'surf', 'music', 'code', 'coffee', 'stretch']);
+const REACT_INTERRUPTIBLE = new Set(['idle', 'walk', 'jump', 'soccer', 'surf', 'code', 'stretch', ...EMOTE_NAMES]);
 
 // Clawd dozes off after this long without any mouse or keyboard input, and stretches when the input comes back.
 const SLEEP_AFTER_S = 180;
@@ -114,7 +117,7 @@ const codePhaseFrames = (phase) => (phase === 'typing' ? 250 + Math.random() * 2
 
 const DODGE_MARGIN = 8;
 const DODGE_DIST = 260;
-const DODGEABLE = new Set(['idle', 'code', 'jump', 'music', 'soccer', 'think', 'coffee', 'walk']);
+const DODGEABLE = new Set(['idle', 'code', 'jump', 'soccer', 'think', 'walk', ...EMOTE_NAMES]);
 
 function workArea() {
   return screen.getPrimaryDisplay().workArea;
@@ -292,7 +295,7 @@ function nextAction() {
     return;
   }
 
-  const tricks = ['code', 'jump', 'music', 'soccer', 'climb', 'surf', 'think', 'coffee', 'stretch'];
+  const tricks = ['code', 'jump', 'soccer', 'climb', 'surf', 'think', 'stretch', ...EMOTE_NAMES];
   startTrick(tricks[Math.floor(Math.random() * tricks.length)]);
 }
 
@@ -314,6 +317,11 @@ function applyBrainDecision({ state: next, say }) {
 }
 
 function startTrick(trick) {
+  if (EMOTES[trick]) {
+    state = trick;
+    frames = durationMs(EMOTES[trick]) / FAST_MS;
+    return;
+  }
   switch (trick) {
     case 'code':
       state = 'code';
@@ -329,11 +337,6 @@ function startTrick(trick) {
       state = 'stretch';
       frames = STRETCH_FRAMES;
       break;
-    case 'coffee':
-      state = 'coffee';
-      coffeePhase = 'lift';
-      frames = 15;
-      break;
     case 'think':
       state = 'think';
       frames = 180 + Math.random() * 200;
@@ -341,10 +344,6 @@ function startTrick(trick) {
     case 'jump':
       state = 'jump';
       frames = 45;
-      break;
-    case 'music':
-      state = 'music';
-      frames = 300 + Math.random() * 200;
       break;
     case 'soccer':
       state = 'soccer';
@@ -426,7 +425,7 @@ function tick() {
         currentY += (dy / dist) * ROCKET_SPEED;
       }
     }
-  } else if (patting && ['idle', 'walk', 'code', 'jump', 'music', 'soccer', 'pat', 'sleep', 'stretch'].includes(state)) {
+  } else if (patting && ['idle', 'walk', 'code', 'jump', 'soccer', 'pat', 'sleep', 'stretch', ...EMOTE_NAMES].includes(state)) {
     state = 'pat';
     currentY = by;
   } else if (state === 'pat') {
@@ -478,9 +477,6 @@ function tick() {
       } else if (state === 'land') {
         state = 'relax';
         frames = RELAX_FRAMES;
-      } else if (state === 'coffee' && coffeePhase === 'lift') {
-        coffeePhase = 'sip';
-        frames = 200 + Math.random() * 150;
       } else startIdle();
     }
   }
@@ -503,7 +499,6 @@ function tick() {
   const sentState =
     state === 'climb' ? `climb-${climbPhase}` :
     state === 'code' ? `code-${codePhase}` :
-    state === 'coffee' ? `coffee-${coffeePhase}` :
     state === 'fall' ? `fall${fallChute ? '-chute' : ''}${fallScared ? '-scared' : ''}` :
     state === 'land' || state === 'relax' ? `${state}${landChute ? '-chute' : ''}` :
     state;
@@ -542,7 +537,10 @@ ipcMain.on('bubble-size', (_e, { w, h }) => {
   if (!bubbleWin || bubbleWin.isDestroyed() || !careBubbleActive) return;
   const wa = workArea();
   const bx = Math.min(Math.max(Math.round(currentX + PET_W / 2 - w / 2), wa.x), wa.x + wa.width - w);
-  const by = Math.round(currentY + HEAD_ANCHOR_Y - h);
+  // Same rounding as pixel.js: a grid cell is a whole number of device pixels.
+  const dpr = screen.getPrimaryDisplay().scaleFactor;
+  const cell = Math.max(1, Math.round(3.75 * (PET_W / 184) * dpr)) / dpr;
+  const by = Math.round(currentY + PET_H - GROUND_PAD - TALK_ROWS * cell - h);
   bubbleWin.setBounds({ x: bx, y: by, width: w, height: h });
   bubbleWin.showInactive();
 });
@@ -669,12 +667,11 @@ function buildTrayMenu() {
           submenu: [
             { label: 'Nói ngay', click: () => showCareMessage(awareness.previewLine()) },
             { label: 'Replay: gõ code', click: () => devPlayTrick('code') },
-            { label: 'Replay: nghe nhạc', click: () => devPlayTrick('music') },
             { label: 'Replay: lướt ván', click: () => devPlayTrick('surf') },
-            { label: 'Replay: uống cà phê', click: () => devPlayTrick('coffee') },
             { label: 'Replay: đá bóng', click: () => devPlayTrick('soccer') },
             { label: 'Replay: ngủ gật', click: () => devPlayTrick('sleep') },
             { label: 'Replay: vươn vai', click: () => devPlayTrick('stretch') },
+            ...EMOTE_NAMES.map((name) => ({ label: `Replay: ${EMOTES[name].label}`, click: () => devPlayTrick(name) })),
           ],
         },
       ]),

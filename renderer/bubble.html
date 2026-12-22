@@ -14,12 +14,25 @@
     display: inline-block;
   }
 
+  /* Pixel-art box: a dark stepped shape with the light one inset by one 2px "pixel". */
+  #bubble,
+  #text {
+    clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px,
+      calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+      calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%,
+      4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+  }
+
   #bubble {
     box-sizing: border-box;
     max-width: 220px;
-    padding: 8px 10px;
+    padding: 2px;
+    background: #2B2B2B;
+  }
+
+  #text {
+    padding: 7px 10px;
     background: #F2F2F2;
-    border: 2px solid #2B2B2B;
     color: #2B2B2B;
     font-family: "Segoe UI", sans-serif;
     font-size: 12px;
@@ -28,19 +41,19 @@
   }
 
   #tail {
-    width: 8px;
-    height: 8px;
+    display: block;
     margin: -2px auto 0;
-    background: #F2F2F2;
-    border: 2px solid #2B2B2B;
-    border-top: none;
+    position: relative;
   }
 </style>
 </head>
 <body>
   <div id="wrap">
-    <div id="bubble"></div>
-    <div id="tail"></div>
+    <div id="bubble"><div id="text"></div></div>
+    <svg id="tail" width="14" height="8" shape-rendering="crispEdges">
+      <path fill="#2B2B2B" d="M0 0h14v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0z"/>
+      <path fill="#F2F2F2" d="M2 0h10v2h-2v2H8v2H6V4H4V2H2z"/>
+    </svg>
   </div>
   <script src="bubble.js"></script>
 </body>

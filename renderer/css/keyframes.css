@@ -84,32 +84,6 @@
   50% { translate: 0 3.75px; }
 }
 
-/* coffee: cup offsets are relative to the cup's resting spot (held out on the right hand); all whole pixels */
-@keyframes cup-lift {
-  0%   { translate: 0 22.5px; }
-  33%  { translate: 0 15px; }
-  66%  { translate: 0 7.5px; }
-  100% { translate: 0 0; }
-}
-
-/* two sips: across to the face, drink, back a little, drink again, out */
-@keyframes cup-sip {
-  0%  { translate: 0 0; }
-  24% { translate: -22.5px 3.75px; }
-  30% { translate: -45px 7.5px; }
-  56% { translate: -22.5px 3.75px; }
-  62% { translate: 0 0; }
-  72% { translate: -22.5px 3.75px; }
-  78% { translate: -45px 7.5px; }
-  86% { translate: -22.5px 3.75px; }
-  92% { translate: 0 0; }
-}
-
-@keyframes steam-rise {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3.75px); }
-}
-
 @keyframes hop {
   0%, 100% { transform: translateY(0) scaleY(0.94); }
   40%      { transform: translateY(-14px) scaleY(1.05); }
@@ -154,12 +128,6 @@
   50%      { transform: scaleY(1.06) translateY(-1px); }
 }
 
-@keyframes note-float {
-  0%   { transform: translateY(6px); opacity: 0; }
-  30%  { opacity: 1; }
-  100% { transform: translateY(-8px); opacity: 0; }
-}
-
 @keyframes heart-float {
   0%   { transform: translateY(4px); opacity: 0; }
   30%  { opacity: 1; }
@@ -186,46 +154,6 @@
   50%      { transform: rotate(16deg); }
 }
 
-@keyframes bubble-pulse {
-  0%, 100% { transform: scale(1.25); }
-  50%      { transform: scale(1.35); }
-}
-
-/* the arm keeps its normal length (15) the whole way: it carries the cup in an arc to the mouth. It is a shade darker
-   while it lies over the torso so it reads as an arm in front of the body (same colour would melt into it) */
-@keyframes arm-sip {
-  0% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
-  24% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
-  30% { x: 47.5px; y: 25px; width: 22.5px; height: 7.5px; fill: #C96E4F; }
-  56% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
-  62% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
-  72% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
-  78% { x: 47.5px; y: 25px; width: 22.5px; height: 7.5px; fill: #C96E4F; }
-  86% { x: 62.5px; y: 21.25px; width: 15px; height: 7.5px; fill: #C96E4F; }
-  92% { x: 70px; y: 17.5px; width: 15px; height: 7.5px; fill: #D87656; }
-}
-
-/* ── music: the pet nods UP from standing height; the desk (inside the bobbing group) gets the exact opposite so it stays
-   put; the hands go all the way down onto the decks ── */
-@keyframes dj-bob {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-3px); }
-}
-
-@keyframes dj-table-hold {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(3px); }
-}
-
-@keyframes dj-arm-l {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(12px); }
-}
-
-@keyframes dj-arm-r {
-  0%   { transform: translateY(12px); }
-  50%  { transform: translateY(0); }
-}
 
 /* ── parachute: staged opening (scale is stepped so the canopy pops open like pixel art), then a small side bob ── */
 @keyframes chute-open {
