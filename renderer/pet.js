@@ -11,7 +11,7 @@ const CODE_GROUPS = {
   'cs-look': new Set(['sit', 'typing', 'up', 'carry']),
   'cs-open': new Set(['land', 'ears', 'sit', 'typing', 'up']),
 };
-const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'music', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'coffee', 'sleep', 'stretch'];
+const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'sleep', 'stretch', ...window.PET_EMOTES];
 
 function scheduleBlink() {
   const delay = 3500 + Math.random() * 4000;
@@ -48,7 +48,6 @@ async function init() {
     const base =
       state.startsWith('climb') ? 'climb' :
       state.startsWith('code')  ? 'code'  :
-      state.startsWith('coffee')? 'coffee':
       state.startsWith('fall')  ? 'fall'  :
       state.startsWith('land')  ? 'land'  :
       state.startsWith('relax') ? 'relax' : state;
@@ -58,7 +57,6 @@ async function init() {
     CODE_PHASES.forEach((p) => document.body.classList.toggle(`cp-${p}`, state === `code-${p}`));
     const codePhase = state.startsWith('code-') ? state.slice(5) : '';
     Object.entries(CODE_GROUPS).forEach(([cls, phases]) => document.body.classList.toggle(cls, phases.has(codePhase)));
-    document.body.classList.toggle('sipping', state === 'coffee-sip');
     document.body.classList.toggle('chute',   state.startsWith('fall') && state.includes('chute'));
     document.body.classList.toggle('scared',  state.startsWith('fall') && state.includes('scared'));
     // a parachute landing: the canopy collapses on the ground during land + relax (see states.css)

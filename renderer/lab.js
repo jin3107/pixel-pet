@@ -12,7 +12,7 @@
   const CENTER_COL = 24;       // sprite centre line (x = 40) is the edge between col 23 and col 24
 
   const STATES = ['idle', 'walk', 'jump', 'think', 'pat', 'held', 'rocket', 'fall', 'fall-chute', 'fall-scared', 'land', 'relax',
-                  'surf', 'climb', 'code', 'music', 'soccer', 'coffee', 'sleep', 'stretch'];
+                  'surf', 'climb', 'code', 'soccer', 'sleep', 'stretch', ...window.PET_EMOTES];
   // Body classes each lab state turns on: the clip key is built from these (e.g. fall-chute -> "fall.chute").
   const KEY_OF = { 'fall-chute': 'fall.chute', 'fall-scared': 'fall.scared' };
 
@@ -163,7 +163,7 @@
   }
   async function save() {
     try {
-      const r = await fetch('/clips', { method: 'PUT', body: JSON.stringify(clips) });
+      const r = await fetch('/clips', { method: 'PUT', body: JSON.stringify(clips, (k, v) => (v?.builtin ? undefined : v)) });
       $('saved').textContent = r.ok ? 'saved ' + new Date().toLocaleTimeString() : 'save failed';
     } catch (e) { $('saved').textContent = 'no server: run npm run lab'; }
   }

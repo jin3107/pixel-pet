@@ -13,7 +13,7 @@ Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c2410c" alt="MIT license"></a>
 </p>
 
-<p align="center"><img src="docs/media/hero.gif" width="900" alt="Clawd walking in, stopping for a coffee and walking off"></p>
+<p align="center"><img src="docs/media/hero.gif" width="900" alt="Clawd walking in, dancing a hula, waving and walking off"></p>
 
 <div align="center">
 
@@ -32,7 +32,7 @@ Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an 
 
 <table align="center">
   <tr>
-    <td align="center" width="33%"><h3>9</h3>tricks for Clawd</td>
+    <td align="center" width="33%"><h3>23</h3>tricks for Clawd</td>
     <td align="center" width="33%"><h3>0</h3>telemetry, accounts<br>or ads</td>
     <td align="center" width="33%"><h3>MIT</h3>free and open source</td>
   </tr>
@@ -63,25 +63,34 @@ If Pixel Pet makes you smile, a ⭐ on GitHub helps other people find it.
   </tr>
   <tr>
     <td width="25%" valign="top"><img src="docs/media/code.gif" alt="Clawd typing on a laptop"><br><b>Coding</b><br>Pulls out a laptop, sits down and types.</td>
-    <td width="25%" valign="top"><img src="docs/media/coffee.gif" alt="Clawd drinking coffee"><br><b>Coffee break</b><br>Lifts a mug and takes two sips.</td>
-    <td width="25%" valign="top"><img src="docs/media/music.gif" alt="Clawd playing at a DJ desk"><br><b>DJ set</b><br>Headphones on, desk out, head nodding.</td>
+    <td width="25%" valign="top"><img src="docs/media/hula.gif" alt="Clawd dancing a hula"><br><b>Hula</b><br>Puts on a grass skirt and sways.</td>
     <td width="25%" valign="top"><img src="docs/media/soccer.gif" alt="Clawd juggling a ball"><br><b>Keepy-uppy</b><br>Juggles a ball off its head and arms.</td>
   </tr>
   <tr>
     <td width="25%" valign="top"><img src="docs/media/walk.gif" alt="Clawd walking sideways"><br><b>Walk</b><br>Scuttles sideways along the taskbar.</td>
     <td width="25%" valign="top"><img src="docs/media/sleep.gif" alt="Clawd dozing off"><br><b>Nap time</b><br>Sinks down and snores after three idle minutes.</td>
     <td width="25%" valign="top"><img src="docs/media/stretch.gif" alt="Clawd stretching"><br><b>Stretch</b><br>Wakes up with a long stretch, and sometimes stretches just because.</td>
+    <td width="25%" valign="top"><img src="docs/media/wave.gif" alt="Clawd waving"><br><b>Wave</b><br>Raises a claw and says hello.</td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/media/breakdance.gif" alt="Clawd breakdancing"><br><b>Breakdance</b><br>Spins on its head and lands on its feet.</td>
+    <td width="25%" valign="top"><img src="docs/media/confetti.gif" alt="Clawd popping confetti"><br><b>Confetti</b><br>Throws a little party.</td>
+    <td width="25%"></td>
     <td width="25%"></td>
   </tr>
 </table>
+
+Also in the mix: dancing, meditating, a light-bulb moment, lighting a spark, typing on a desktop
+computer, a facepalm, dizzy eyes and more.
 
 **Hover its head** to pet it (hearts), **click and
 hold** to pick it up.
 
 ## What Clawd does
 
-On its own it walks, codes (sits down to type on a laptop), DJs with headphones, juggles a ball, surfs,
-drinks coffee, jumps, climbs, thinks and stretches, and naps when you are away. It is built from pixel
+On its own it walks, codes (sits down to type on a laptop), juggles a ball, surfs,
+jumps, climbs, thinks, stretches, hula dances, waves and plays through a set of emotes, and naps
+when you are away. It is built from pixel
 rectangles on one grid (no images), so it blinks, dangles when picked up, gets happy `^ ^` eyes when
 petted, `X` eyes when dropped, and opens a parachute.
 
@@ -125,7 +134,7 @@ process name and title every 30 seconds, using a one-shot PowerShell call. From
 that it works out a category (coding, chat, browsing, video, docs, game, ...),
 which it uses to:
 
-- mirror you: Clawd types on its laptop while you code and DJs while you listen
+- mirror you: Clawd types on its laptop while you code and dances while you listen
   to music;
 - speak up at sensible moments instead of on a blind timer: when you come back
   after a break, when you have been focused or scrolling for a long time, or

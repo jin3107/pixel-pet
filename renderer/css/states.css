@@ -333,42 +333,6 @@ body.cp-typing #laptop {
   animation: type-laptop 0.25s steps(1) infinite;
 }
 
-body.music #headphones,
-body.music #dj-table,
-body.music #notes {
-  display: inline;
-}
-
-/* enjoying the beat: happy eyes instead of the round ones */
-body.music #eyes-h {
-  display: inline;
-}
-
-body.music #eyes-n {
-  display: none;
-}
-
-/* Hard-pixel beat: whole-pixel steps instead of rotation/easing, so every edge stays crisp. */
-body.music #bob-group {
-  animation: dj-bob 0.5s steps(1) infinite;
-}
-
-body.music #dj-table {
-  animation: dj-table-hold 0.5s steps(1) infinite;
-}
-
-body.music .arm-l {
-  animation: dj-arm-l 0.5s steps(1) infinite;
-}
-
-body.music .arm-r {
-  animation: dj-arm-r 0.5s steps(1) infinite;
-}
-
-body.music .note-1 {
-  animation: note-float 1.6s ease-out infinite;
-}
-
 /* ── Juggling (the "soccer" trick) ── the pet tosses the ball from one hand to the other in an arc OVER its head, and
    catches it; the eyes follow the ball. One 2s loop on a shared clock, whole-pixel steps. The ball sits on the arm tip
    (it is drawn before the arms, so the hand covers its lower edge like a cupped palm). */
@@ -393,40 +357,6 @@ body.soccer #bob-group {
 
 body.soccer #eyes-n {
   animation: juggle-eyes 2s steps(1) infinite;
-}
-
-/* ── Coffee ── the hand holds the cup (no arm rotation, so the shoulder never opens a gap) and brings it to the face to
-   sip. lift: the cup rises into the hand;  sip: out, to the face, out, a short second sip. */
-body.coffee .arm-r {
-  x: 70px;
-  y: 17.5px;
-  width: 15px;
-  height: 7.5px;
-}
-
-body.coffee #cup {
-  display: inline;
-  animation: cup-lift 0.3s steps(1) forwards;
-}
-
-body.coffee.sipping #cup {
-  animation: cup-sip 1.6s steps(1) infinite;
-}
-
-body.coffee.sipping .arm-r {
-  animation: arm-sip 1.6s steps(1) infinite;
-}
-
-body.coffee #steam {
-  animation: steam-rise 0.8s steps(1) infinite;
-}
-
-body.coffee.sipping #eyes-h {
-  display: inline;
-}
-
-body.coffee.sipping #eyes-n {
-  display: none;
 }
 
 body.jump #bob-group {
@@ -642,30 +572,6 @@ body.pat .heart-1 {
 body.pat .heart-2 {
   animation: heart-float 1.2s ease-out infinite 0.6s;
 }
-
-body.think #think-bubble {
-  display: inline;
-  animation: bubble-pulse 2s ease-in-out infinite;
-  transform-origin: 40px -21px;
-  translate: 0 -6px;
-}
-
-body.think.care-msg #think-bubble {
-  display: none;
-}
-
-body.think #bob-group {
-  animation: breathe 2.4s ease-in-out infinite;
-}
-
-body.think .arm-l {
-  animation: arm-sway-l 1.8s ease-in-out infinite;
-}
-
-body.think .arm-r {
-  animation: arm-sway-r 1.8s ease-in-out infinite;
-}
-
 
 /* ── Clawd rocket (measured): own pods, wide eyes, arms stay put, legs tucked ── */
 body.model-clawd.rocket #rocket {
