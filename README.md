@@ -134,6 +134,9 @@ Clawd is the default look. The tray menu adds to it:
   pixel grid and stay on through walking, naps and stretches.
 - **Đồ đi kèm** (matching extra): a purple cape with the witch hat or on its own, a scarf with the
   beanie. The helmet goes without.
+- **In the air**: the hat stays on and the parachute takes its colours (knitted, for the beanie).
+  Instead of the rocket pack, the witch rides a broom that sheds glitter and the helmet flies a
+  little plane.
 - **Skin**: swaps Clawd for your own images. When running from source, create a `pet-skins` folder
   next to the project folder, with one folder per skin holding frames named `<state><number>.png`
   or `.webp` (`idle1.png`, `walk2.png`, ...). Only `idle` is required. An optional `skin.json`

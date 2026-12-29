@@ -41,14 +41,67 @@
     for (let x = 1; x < TORSO; x += 4) side(x, 9, 2, 2, stripe);
     side(1, 11, 3, 2, main); side(1, 11 + wave, 3, 1, stripe); side(1, 13, 1, 1, stripe); side(3, 13, 1, 1, stripe);
   }
+  // Flight: the witch rides a broom and the helmet pilots a small plane, in place of the rocket pack (hidden in css/states.css).
+  // Both are written for facing right, like the scarf, and sit in front of the pet's lower half.
+  const BROOM = [
+    [-3, 12, 24, 2, '#8A5A2B'], [21, 11, 3, 2, '#8A5A2B'], [-4, 11, 2, 4, '#DE3E4E'],
+    [-7, 10, 3, 6, '#E8B84B'], [-9, 9, 2, 3, '#E8B84B'], [-9, 13, 2, 4, '#E8B84B'], [-8, 12, 1, 1, '#B98526'],
+    [-7, 11, 3, 1, '#B98526'], [-7, 14, 3, 1, '#B98526'],
+  ];
+  const PLANE = [
+    [-6, 4, 3, 6, '#22B39B'], [-8, 4, 2, 3, '#15806F'], // tail fin
+    [-6, 9, 26, 5, '#22B39B'], [-3, 14, 21, 1, '#15806F'], [20, 9, 2, 5, '#FFFFFF'], [-6, 11, 26, 1, '#FFFFFF'],
+    [3, 12, 10, 3, '#FFCB2E'], [5, 15, 9, 1, '#B98526'], // wing
+    [22, 11, 1, 1, '#3B4A63'], [1, 15, 1, 2, '#3B4A63'], [15, 15, 1, 2, '#3B4A63'], [0, 17, 3, 1, '#3B4A63'], [14, 17, 3, 1, '#3B4A63'],
+  ];
+  const GLITTER = ['#FFCB2E', '#FFF6C2', '#FF7AC6', '#6FD8FF'];
+
+  // Sparks shed by the bristles: they drift back and sink, so the trail reads the same flying level or falling.
+  function glitter(side) {
+    const now = performance.now() / 70;
+    for (let i = 0; i < 14; i++) {
+      const age = (now + i * 5.3) % 14;
+      const x = -10 - Math.round(age * 0.4) - (i % 3 === 2 ? 1 : 0);
+      const y = 9 + ((i * 5) % 7) + Math.round(age * 0.55);
+      const colour = GLITTER[i % GLITTER.length];
+      side(x, y, 1, 1, colour, false);
+      if (age < 5 && i % 3 === 0) { side(x - 1, y, 3, 1, colour, false); side(x, y - 1, 1, 3, colour, false); }
+    }
+  }
+  // Small exhaust puffs from the tail: each one grows once, rises a little and is gone.
+  function smoke(side) {
+    const now = performance.now() / 90;
+    for (let i = 0; i < 5; i++) {
+      const age = (now + i * 2.4) % 12;
+      const size = age < 3 || age > 9 ? 1 : 2;
+      side(-9 - Math.round(age * 0.5), 11 - Math.round(age / 3) + (i % 2), size, size, age < 6 ? '#B4B4BA' : '#D6D6DC', false);
+    }
+  }
+
+  // The knit canopy: rows of stitches in a darker shade of each stripe.
+  function knit(ctx, cols, rows) {
+    const d = ctx.getImageData(0, 0, cols, rows).data;
+    const shade = { '222,62,78': '#AA283E', '255,240,214': '#E2C79C' };
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        const dark = d[i + 3] > 0 && shade[`${d[i]},${d[i + 1]},${d[i + 2]}`];
+        if (dark && (x + (y % 2) * 2) % 4 === 0) { ctx.fillStyle = dark; ctx.fillRect(x, y, 1, 1); }
+      }
+    }
+  }
+
   const MIN_RUN = 12; // shorter runs of body colour are arms, legs or small props
 
   const isBody = (d, i) => d[i + 3] > 0 && d[i] > 170 && d[i + 1] > 90 && d[i + 1] < 140 && d[i + 2] > 60 && d[i + 2] < 115;
   const isEye = (d, i) => d[i + 3] > 0 && d[i] < 40 && d[i + 1] < 40 && d[i + 2] < 40;
 
+  const isString = (d, i) => d[i] === 119 && d[i + 1] === 119 && d[i + 2] === 124; // parachute lines run behind the hat
+  const CANOPY_ROWS = 20; // an open canopy stays above this row, and its own orange must not be taken for the torso
+
   // Top-left cell of the torso: the first row holding a long enough run of body colour.
-  function findHead(d, cols, rows) {
-    for (let y = 0; y < rows; y++) {
+  function findHead(d, cols, rows, from) {
+    for (let y = from; y < rows; y++) {
       let run = 0;
       for (let x = 0; x <= cols; x++) {
         if (x < cols && isBody(d, (y * cols + x) * 4)) { run++; continue; }
@@ -63,9 +116,10 @@
   function draw(ctx, cols, rows, flip) {
     const on = (c) => document.body.classList.contains(c);
     const name = Object.keys(HATS).find((hat) => on(`hat-${hat}`));
-    if ((!name && !on('cape')) || on('chute') || on('collapse')) return;
+    if (!name && (!on('cape') || on('collapse'))) return;
+    if (name === 'beanie' && (on('chute') || on('collapse'))) knit(ctx, cols, rows);
     const d = ctx.getImageData(0, 0, cols, rows).data;
-    const head = findHead(d, cols, rows);
+    const head = findHead(d, cols, rows, on('chute') ? CANOPY_ROWS : 0);
     if (!head) return;
     // x, y are cells from the torso's top-left corner; with onPet false only empty cells are filled.
     const paint = (x, y, w, h, colour, onPet = true) => {
@@ -74,12 +128,23 @@
         for (let cx = head.x + x; cx < head.x + x + w; cx++) {
           if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
           const i = (cy * cols + cx) * 4;
-          if (d[i + 3] === 0 || (onPet && (isBody(d, i) || isEye(d, i)))) ctx.fillRect(cx, cy, 1, 1);
+          if (d[i + 3] === 0 || (onPet && (isBody(d, i) || isEye(d, i) || isString(d, i)))) ctx.fillRect(cx, cy, 1, 1);
         }
       }
     };
+    const side = (x, y, w, h, c, onPet) => paint(flip ? TORSO - x - w : x, y, w, h, c, onPet);
+    const flying = on('rocket') && (name === 'witch' || name === 'helmet');
+    if (flying) (name === 'witch' ? glitter : smoke)(side);
     if (on('cape') && name !== 'helmet') (name === 'beanie' ? scarf : cape)(paint, flip); // the helmet goes alone
-    if (name) for (const [x, y, w, h, colour] of HATS[name]) paint(flip ? TORSO - x - w : x, y, w, h, colour);
+    if (flying) {
+      // A vehicle goes in front of everything, arms and legs included.
+      for (const [x, y, w, h, colour] of name === 'witch' ? BROOM : PLANE) {
+        ctx.fillStyle = colour;
+        ctx.fillRect(head.x + (flip ? TORSO - x - w : x), head.y + y, w, h);
+      }
+      if (name === 'helmet') side(22, Math.floor(performance.now() / 60) % 2 ? 8 : 11, 1, 4, '#8C8C8C', false); // propeller
+    }
+    if (name) for (const [x, y, w, h, colour] of HATS[name]) side(x, y, w, h, colour);
   }
 
   window.PetHats = { draw };
