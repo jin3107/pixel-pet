@@ -160,7 +160,8 @@
     layout(ctm);
     if (fillsDirty) refreshFills();
     const clip = activeClip();
-    if (clip) { ctx.clearRect(0, 0, COLS, ROWS); paintClip(clip); return; }
+    const facingLeft = !!document.getElementById('flip-group')?.style.transform.includes('-1');
+    if (clip) { ctx.clearRect(0, 0, COLS, ROWS); paintClip(clip); window.PetHats?.draw(ctx, COLS, ROWS, facingLeft); return; }
     playing = null;
     opacityOf.clear();
     hiddenOf.clear();
@@ -201,6 +202,7 @@
       ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
       if (clip) ctx.restore();
     }
+    window.PetHats?.draw(ctx, COLS, ROWS, facingLeft);
   }
 
   let last = 0;

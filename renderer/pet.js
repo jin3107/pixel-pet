@@ -65,6 +65,7 @@ async function init() {
     window.PixelRenderer?.stylesChanged();
     // Every sprite is drawn facing right, so facing = 1 is the unflipped pose.
     flipGroup.style.transform = `scaleX(${facing})`;
+    document.body.classList.toggle('face-left', facing < 0);
     window.ClawdPose?.update(base === 'held', facing);
   };
 
@@ -78,22 +79,31 @@ async function init() {
     return;
   }
   window.petAPI.onState(applyState);
+  window.petAPI.getHat?.().then((worn) => {
+    if (!worn?.length) return;
+    document.body.classList.add(...worn);
+    window.PixelRenderer?.stylesChanged();
+  });
 
-  creature.addEventListener('mouseenter', () => window.petAPI.setInteractive(true));
+  const bindGrab = (el) => {
+    el.addEventListener('mouseenter', () => window.petAPI.setInteractive(true));
 
-  creature.addEventListener('mouseleave', () => {
-    if (!held) {
-      window.petAPI.setInteractive(false);
+    el.addEventListener('mouseleave', () => {
+      if (!held) {
+        window.petAPI.setInteractive(false);
+        window.petAPI.setPat(false);
+      }
+    });
+
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      held = true;
       window.petAPI.setPat(false);
-    }
-  });
-
-  creature.addEventListener('mousedown', (e) => {
-    e.preventDefault();
-    held = true;
-    window.petAPI.setPat(false);
-    window.petAPI.dragStart(e.clientX, e.clientY);
-  });
+      window.petAPI.dragStart(e.clientX, e.clientY);
+    });
+  };
+  bindGrab(creature);
+  window.bindPetGrab = bindGrab;
 
   window.addEventListener('mousemove', (e) => {
     if (held) window.ClawdPose?.move(e.screenX, e.screenY);

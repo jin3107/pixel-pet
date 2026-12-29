@@ -1,0 +1,99 @@
+/* External skin (skin.js): a still image, so every state moves the picture as a whole. */
+body.skinned #px,
+body.skinned #creature { display: none; }
+
+#skin-box { position: fixed; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; pointer-events: none; }
+#skin { pointer-events: auto; cursor: grab; transform-origin: 50% 100%; animation: skin-idle 3s steps(1) infinite; }
+body.face-left #skin-box { transform: scaleX(-1); }
+
+body.walk #skin, body.surf #skin, body.skate #skin { animation: skin-walk 0.4s steps(1) infinite; }
+body.climb #skin { animation: skin-walk 0.6s steps(1) infinite; }
+body.held #skin { cursor: grabbing; transform-origin: 50% 0; animation: skin-swing 0.5s steps(1) infinite; }
+body.pat #skin { animation: skin-squish 0.4s steps(1) infinite; }
+body.jump #skin { animation: skin-squish 0.6s steps(1) infinite; }
+body.sleep #skin { animation: skin-squish 3s steps(1) infinite; }
+
+/* Standing around: two wiggles, then a hop. */
+@keyframes skin-idle {
+  10% { transform: rotate(-8deg); }
+  20% { transform: rotate(8deg); }
+  30% { transform: rotate(-8deg); }
+  40%, 55%, 85% { transform: none; }
+  60% { transform: scale(1.1, 0.88); }
+  65% { transform: translateY(-6px) scale(0.94, 1.06); }
+  70% { transform: translateY(-9px); }
+  75% { transform: translateY(-5px); }
+  80% { transform: scale(1.1, 0.88); }
+}
+@keyframes skin-walk {
+  0% { transform: rotate(-10deg); }
+  25% { transform: translateY(-5px); }
+  50% { transform: rotate(10deg); }
+  75% { transform: translateY(-5px); }
+}
+@keyframes skin-swing { 0% { transform: rotate(-18deg); } 25%, 75% { transform: none; } 50% { transform: rotate(18deg); } }
+@keyframes skin-squish { 50% { transform: scale(1.15, 0.82); } }
+
+/* States without frames of their own. */
+body.sleep:not(.skin-own) #skin { transform-origin: 50% 50%; animation: skin-lie 3s steps(1) infinite; }
+body.climb:not(.skin-own) #skin { transform-origin: 50% 50%; animation: skin-climb 0.6s steps(1) infinite; }
+body.fall:not(.skin-own) #skin { transform-origin: 50% 50%; animation: skin-tumble 0.8s steps(1) infinite; }
+body.land:not(.skin-own) #skin, body.relax:not(.skin-own) #skin { animation: skin-squish 0.8s steps(1) infinite; }
+body.rocket:not(.skin-own) #skin { animation: skin-rocket 0.2s steps(1) infinite; }
+body.soccer:not(.skin-own) #skin { animation: skin-kick 0.6s steps(1) infinite; }
+body.think:not(.skin-own) #skin { animation: skin-think 2s steps(1) infinite; }
+body.code:not(.skin-own) #skin { animation: skin-walk 0.3s steps(1) infinite; }
+body.stretch:not(.skin-own) #skin { animation: skin-stretch 2s steps(1) infinite; }
+body.emoting:not(.skin-own) #skin { animation: skin-dance 1.2s steps(1) infinite; }
+
+#skin-fx { position: fixed; inset: 0; pointer-events: none; font: bold 11px monospace; display: none; }
+#skin-fx span { position: absolute; opacity: 0; animation: skin-float 2.4s steps(4) infinite; }
+#skin-fx span:nth-child(1) { left: 44px; top: 16px; }
+#skin-fx span:nth-child(2) { left: 50px; top: 10px; animation-delay: 0.8s; }
+#skin-fx span:nth-child(3) { left: 8px; top: 14px; animation-delay: 1.6s; }
+body.skinned.sleep #skin-fx, body.skinned.pat #skin-fx { display: block; }
+body.sleep #skin-fx span { color: #5b8def; }
+body.sleep #skin-fx span::after { content: 'z'; }
+body.pat #skin-fx span { color: #e8436a; animation-duration: 1.2s; }
+body.pat #skin-fx span::after { content: '\2665'; }
+
+@keyframes skin-lie { 0% { transform: translateY(3px) rotate(90deg); } 50% { transform: translateY(3px) rotate(90deg) scale(1.05, 1); } }
+@keyframes skin-climb { 0% { transform: rotate(-90deg); } 50% { transform: translateY(-4px) rotate(-90deg); } }
+@keyframes skin-tumble {
+  0% { transform: scale(0.85); }
+  25% { transform: rotate(90deg) scale(0.85); }
+  50% { transform: rotate(180deg) scale(0.85); }
+  75% { transform: rotate(270deg) scale(0.85); }
+}
+@keyframes skin-rocket { 0% { transform: translate(-1px, -6px) rotate(14deg); } 50% { transform: translate(1px, -8px) rotate(14deg); } }
+@keyframes skin-kick { 0% { transform: rotate(8deg); } 50% { transform: translate(4px, -4px) rotate(-20deg); } }
+@keyframes skin-think { 0% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes skin-stretch { 30% { transform: scale(0.9, 1.15); } 60% { transform: scale(1.1, 0.88); } }
+@keyframes skin-dance {
+  0% { transform: rotate(-12deg); }
+  20% { transform: translateY(-7px); }
+  40% { transform: rotate(12deg); }
+  60% { transform: translateY(-7px) scaleX(-1); }
+  80% { transform: scale(1.12, 0.86); }
+}
+@keyframes skin-float { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* States with their own frames: the frames carry the pose, the box only bobs. */
+body.walk.skin-own #skin { animation: skin-step 0.5s steps(1) infinite; }
+body.jump.skin-own #skin { animation: none; }
+
+
+/* Glide between poses instead of jumping (the tumble, rocket shake and particles keep their steps). */
+body.skinned #skin { animation-timing-function: ease-in-out; }
+body.skinned.fall #skin { animation-timing-function: linear; }
+body.walk.skin-own #skin { animation: skin-step 0.5s ease-in-out infinite; }
+@keyframes skin-step {
+  0%, 100% { transform: rotate(-3deg) scale(1.03, 0.97); }
+  25% { transform: translateY(-4px) scale(0.98, 1.02); }
+  50% { transform: rotate(3deg) scale(1.03, 0.97); }
+  75% { transform: translateY(-4px) scale(0.98, 1.02); }
+}
+
+/* Framed skins (skin.json) draw all of their motion and effects: nothing here may move them. */
+body.skinned.skin-framed #skin { animation: none !important; }
+body.skinned.skin-framed #skin-fx { display: none; }
