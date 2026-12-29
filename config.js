@@ -13,6 +13,9 @@ const DEFAULT_GREETINGS = [
 ];
 
 const DEFAULT_CONFIG = {
+  skin: '', // '' = Clawd; otherwise a folder name under ../pet-skins ('.' = loose files in its root)
+  hat: '', // Clawd's accessory: '', 'witch', 'helmet' or 'beanie'
+  cape: false, // Clawd's cape, worn with or without a hat
   firstRunDone: false,
   petName: 'Pixel Pet',
   enabledGreetings: [...DEFAULT_GREETINGS],

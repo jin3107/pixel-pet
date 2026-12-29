@@ -1,4 +1,5 @@
 const { app, BrowserWindow, screen, Tray, Menu, ipcMain, dialog, nativeTheme, powerMonitor } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const {
   DEFAULT_GREETINGS, loadConfig, saveConfig, greetingsFor, storeBrainKey, brainKeyFor, envBrainKey, migrateLegacyConfig,
@@ -232,8 +233,8 @@ function startIdle() {
 }
 
 function mirrorTrick() {
-  if (activity === 'music') return MUSIC_TRICKS[musicTurn % MUSIC_TRICKS.length];
-  return MIRROR_TRICK[activity] || null;
+  const trick = activity === 'music' ? MUSIC_TRICKS[musicTurn % MUSIC_TRICKS.length] : MIRROR_TRICK[activity];
+  return trick && !skinSkips.has(trick) ? trick : null;
 }
 
 // Random tricks are dealt like a deck of cards: nothing comes back until the rest has had its turn.
@@ -253,6 +254,7 @@ function drawTrick() {
     deck = TRICKS.filter((t) => withRare || !RARE_TRICKS.has(t));
     const holiday = occasion();
     if (holiday) deck.push(...Array(HOLIDAY_COPIES).fill(holiday));
+    deck = deck.filter((t) => !skinSkips.has(t));
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -282,7 +284,7 @@ function devPlayTrick(trick) {
 
 function nextAction() {
   // Nobody has touched the machine for a while: sleep until they do (music keeps the pet awake).
-  if (!mirrorTrick() && powerMonitor.getSystemIdleTime() >= SLEEP_AFTER_S) {
+  if (!mirrorTrick() && activity !== 'music' && powerMonitor.getSystemIdleTime() >= SLEEP_AFTER_S) {
     startTrick('sleep');
     frames = Infinity;
     return;
@@ -370,6 +372,7 @@ function applyBrainDecision({ state: next, say }) {
 }
 
 function startTrick(trick) {
+  if (skinSkips.has(trick)) return startIdle();
   if (EMOTES[trick]) {
     state = trick;
     frames = durationMs(EMOTES[trick]) / FAST_MS;
@@ -458,7 +461,7 @@ function tick() {
       else if (fallSoft) {
         state = 'land';
         landChute = fallChute;
-        frames = landChute ? LAND_FRAMES_CHUTE : LAND_FRAMES_ROCKET;
+        frames = landChute || skinLands ? LAND_FRAMES_CHUTE : LAND_FRAMES_ROCKET;
       } else startIdle();
     }
   } else if (state === 'rocket') {
@@ -581,6 +584,95 @@ function tick() {
   setTimeout(tick, nextDelay);
 }
 
+// Optional image skins kept outside the repo, one folder each in ../pet-skins; see renderer/skin.js.
+// Files are <state><frame>.png|webp (idle.png, walk2.png); an optional skin.json holds the playback options.
+const SKINS_DIR = path.join(__dirname, '..', 'pet-skins');
+const FRAME_FILE = /^([a-z]+)\d*\.(png|webp)$/;
+
+function listSkins() {
+  if (!fs.existsSync(SKINS_DIR)) return [];
+  const hasIdle = (dir) => fs.readdirSync(dir).some((name) => FRAME_FILE.exec(name)?.[1] === 'idle');
+  const folders = fs.readdirSync(SKINS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  return ['.', ...folders].filter((skin) => hasIdle(path.join(SKINS_DIR, skin)));
+}
+
+let skinSkips = new Set(); // tricks the current skin leaves out (skin.json "skip")
+let skinLands = false; // the skin draws its own touchdown, so every fall ends in one
+let skinBubbleFloor = 0; // CSS px above the ground the speech bubble must clear for a skin with no talking pose
+
+ipcMain.handle('pet-skin', () => {
+  skinBubbleFloor = 0;
+  skinSkips = new Set();
+  skinLands = false;
+  deck = [];
+  const skin = (petConfig || loadConfig()).skin;
+  if (!skin || !listSkins().includes(skin)) return null;
+  const dir = path.join(SKINS_DIR, skin);
+  const states = {};
+  for (const name of fs.readdirSync(dir).sort((x, y) => x.localeCompare(y, 'en', { numeric: true }))) {
+    const m = FRAME_FILE.exec(name);
+    if (!m) continue;
+    (states[m[1]] ||= []).push(`data:image/${m[2]};base64,${fs.readFileSync(path.join(dir, name)).toString('base64')}`);
+  }
+  let options = {};
+  try {
+    options = JSON.parse(fs.readFileSync(path.join(dir, 'skin.json'), 'utf-8'));
+  } catch {}
+  if (!states.talk) skinBubbleFloor = Math.min(options.height ?? 50, 62);
+  skinSkips = new Set(options.skip);
+  skinLands = !!states.land;
+  return { states, options };
+});
+
+const HATS = [['', 'Không đội'], ['witch', 'Mũ phù thủy'], ['helmet', 'Nón bảo hiểm'], ['beanie', 'Nón len']];
+
+ipcMain.handle('pet-hat', () => {
+  const { hat, cape } = petConfig || loadConfig();
+  return [hat && `hat-${hat}`, cape && 'cape'].filter(Boolean);
+});
+
+// Accessories are drawn on Clawd, so picking one also switches back from an image skin.
+function selectHat(hat) {
+  petConfig = { ...(petConfig || loadConfig()), hat };
+  selectSkin('');
+}
+
+function hatMenuItem() {
+  const current = petConfig?.hat || '';
+  return {
+    label: 'Phụ kiện',
+    submenu: [
+      ...HATS.map(([hat, label]) => ({ label, type: 'radio', checked: current === hat, click: () => selectHat(hat) })),
+      { type: 'separator' },
+      {
+        label: 'Đồ đi kèm (áo choàng, khăn)', type: 'checkbox', checked: !!petConfig?.cape,
+        click: (item) => { petConfig = { ...(petConfig || loadConfig()), cape: item.checked }; selectSkin(''); },
+      },
+    ],
+  };
+}
+
+function selectSkin(skin) {
+  petConfig = { ...(petConfig || loadConfig()), skin };
+  saveConfig(petConfig);
+  if (win && !win.isDestroyed()) {
+    win.setIgnoreMouseEvents(true, { forward: true });
+    // The reloaded page starts blank, so have tick() send the current state again.
+    win.webContents.once('did-finish-load', () => { lastSentState = null; });
+    win.webContents.reload();
+  }
+  buildTrayMenu();
+}
+
+function skinMenuItem() {
+  const current = petConfig?.skin || '';
+  const item = (label, skin) => ({ label, type: 'radio', checked: current === skin, click: () => selectSkin(skin) });
+  return {
+    label: 'Skin',
+    submenu: [item('Clawd (mặc định)', ''), ...listSkins().map((s) => item(s === '.' ? 'pet-skins (ảnh rời)' : s, s))],
+  };
+}
+
 ipcMain.on('pet-interactive', (_e, on) => {
   if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(!on, { forward: true });
 });
@@ -603,7 +695,7 @@ ipcMain.on('bubble-size', (_e, { w, h }) => {
   // Same rounding as pixel.js: a grid cell is a whole number of device pixels.
   const dpr = screen.getPrimaryDisplay().scaleFactor;
   const cell = Math.max(1, Math.round(3.75 * (PET_W / 184) * dpr)) / dpr;
-  const by = Math.round(currentY + PET_H - GROUND_PAD - TALK_ROWS * cell - h);
+  const by = Math.round(currentY + PET_H - GROUND_PAD - Math.max(TALK_ROWS * cell, skinBubbleFloor) - h);
   bubbleWin.setBounds({ x: bx, y: by, width: w, height: h });
   bubbleWin.showInactive();
 });
@@ -612,14 +704,14 @@ ipcMain.on('pet-drag-end', () => {
   if (!dragging) return;
   dragging = false;
   vy = 0;
-  if (Math.random() < ROCKET_CHANCE) {
+  if (!skinSkips.has('rocket') && Math.random() < ROCKET_CHANCE) {
     launchRocket();
     return;
   }
   state = 'fall';
   fallChute = Math.random() < 0.35;
   fallScared = Math.random() < 0.5;
-  fallSoft = fallChute;
+  fallSoft = fallChute || skinLands;
 });
 
 // Random point anywhere on the work area (at least ROCKET_MIN_DIST away), then the pet falls from there.
@@ -714,6 +806,8 @@ function buildTrayMenu() {
         },
       },
       brainItem,
+      skinMenuItem(),
+      hatMenuItem(),
       {
         label: 'Chạy cùng Windows',
         type: 'checkbox',

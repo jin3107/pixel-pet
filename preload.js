@@ -8,4 +8,6 @@ contextBridge.exposeInMainWorld('petAPI', {
   dragStart: (x, y) => ipcRenderer.send('pet-drag-start', { x, y }),
   dragEnd: () => ipcRenderer.send('pet-drag-end'),
   setPat: (on) => ipcRenderer.send('pet-pat', on),
+  getSkin: () => ipcRenderer.invoke('pet-skin'),
+  getHat: () => ipcRenderer.invoke('pet-hat'),
 });

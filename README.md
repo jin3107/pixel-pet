@@ -49,6 +49,7 @@ Once installed, the tray menu (**Kiểm tra cập nhật**) fetches new versions
 - **It naps.** Leave the mouse and keyboard alone for three minutes and Clawd dozes off, then stretches
   when you come back.
 - **It knows the date.** Around Christmas, Tết and the Mid-Autumn Festival it dresses up.
+- **It dresses up for you.** Pick a hat and a cape from the tray menu, or bring your own skin.
 - **It looks after you.** A short check-in now and then: drink water, stretch, rest your eyes.
 - **It is all pixels.** Every frame is flat rectangles painted on one grid, sharp at any
   display scale.
@@ -124,6 +125,22 @@ jumps, climbs, thinks, stretches, hula dances, waves and plays through a set of 
 when you are away. It is built from pixel
 rectangles on one grid (no images), so it blinks, dangles when picked up, gets happy `^ ^` eyes when
 petted, `X` eyes when dropped, and opens a parachute.
+
+## Dress him up
+
+Clawd is the default look. The tray menu adds to it:
+
+- **Phụ kiện** (accessories): a witch hat, a helmet or a knit beanie. They are drawn on the same
+  pixel grid and stay on through walking, naps and stretches.
+- **Đồ đi kèm** (matching extra): a purple cape with the witch hat or on its own, a scarf with the
+  beanie. The helmet goes without.
+- **In the air**: the hat stays on and the parachute takes its colours (knitted, for the beanie).
+  Instead of the rocket pack, the witch rides a broom that sheds glitter and the helmet flies a
+  little plane.
+- **Skin**: swaps Clawd for your own images. When running from source, create a `pet-skins` folder
+  next to the project folder, with one folder per skin holding frames named `<state><number>.png`
+  or `.webp` (`idle1.png`, `walk2.png`, ...). Only `idle` is required. An optional `skin.json`
+  sets frame timing and which tricks to skip. Picking an accessory switches back to Clawd.
 
 ## Screenshots
 

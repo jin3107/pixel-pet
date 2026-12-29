@@ -670,3 +670,14 @@ body.model-clawd.relax #eyes-h {
 body.model-clawd.fall.chute #arm-ext {
   display: inline;
 }
+
+/* Accessories (hats.js): the parachute takes the hat's colours, and the witch and the helmet swap the rocket pack
+   for their own ride. */
+body.hat-witch #parachute rect[fill="#C4603E"] { fill: #6E44A8; }
+body.hat-witch #parachute rect[fill="#EAD9BD"] { fill: #FFCB2E; }
+body.hat-helmet #parachute rect[fill="#C4603E"] { fill: #22B39B; }
+body.hat-helmet #parachute rect[fill="#EAD9BD"] { fill: #FFFFFF; }
+body.hat-beanie #parachute rect[fill="#C4603E"] { fill: #DE3E4E; }
+body.hat-beanie #parachute rect[fill="#EAD9BD"] { fill: #FFF0D6; }
+body.model-clawd.hat-witch.rocket #rocket-c,
+body.model-clawd.hat-helmet.rocket #rocket-c { display: none; }
