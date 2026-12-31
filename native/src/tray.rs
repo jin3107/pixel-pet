@@ -1,21 +1,32 @@
-//! Tray icon and its menu: play a trick, start with Windows, quit.
+//! Tray icon and its menu: play a trick, dress up, start with Windows, quit.
 
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 
+use crate::accessories::{Hat, Outfit};
 use crate::autostart;
 use crate::clips::{COLS, Library, ROWS};
 use crate::pet::TRICK_MENU;
 
 pub enum Command {
     Play(&'static str),
+    Wear(Outfit),
     Quit,
 }
 
 pub struct Tray {
     _icon: TrayIcon,
     autostart: CheckMenuItem,
+    hats: Vec<(Hat, CheckMenuItem)>,
+    cape: CheckMenuItem,
 }
+
+const HATS: [(Hat, &str, &str); 4] = [
+    (Hat::None, "hat-none", "Không đội"),
+    (Hat::Witch, "hat-witch", "Mũ phù thủy"),
+    (Hat::Helmet, "hat-helmet", "Nón bảo hiểm"),
+    (Hat::Beanie, "hat-beanie", "Nón len"),
+];
 
 /// The standing Clawd cut out of the idle frame, centred in a 32x32 icon.
 fn icon_pixels(library: &Library) -> Vec<u8> {
@@ -38,14 +49,25 @@ fn icon_pixels(library: &Library) -> Vec<u8> {
 
 impl Tray {
     /// Must be called on the thread that runs the event loop, once it is running.
-    pub fn new(library: &Library) -> Option<Self> {
+    pub fn new(library: &Library, outfit: Outfit) -> Option<Self> {
         let tricks = Submenu::new("Chọn trick", true);
         for (id, label) in TRICK_MENU {
             tricks.append(&MenuItem::with_id(id, label, true, None)).ok()?;
         }
+        let wardrobe = Submenu::new("Phụ kiện", true);
+        let mut hats = Vec::new();
+        for (hat, id, label) in HATS {
+            let item = CheckMenuItem::with_id(id, label, true, outfit.hat == hat, None);
+            wardrobe.append(&item).ok()?;
+            hats.push((hat, item));
+        }
+        let cape = CheckMenuItem::with_id("cape", "Đồ đi kèm (áo choàng, khăn)", true, outfit.cape, None);
+        wardrobe.append(&PredefinedMenuItem::separator()).ok()?;
+        wardrobe.append(&cape).ok()?;
         let start = CheckMenuItem::with_id("autostart", "Chạy cùng Windows", true, autostart::is_on(autostart::NAME), None);
         let menu = Menu::new();
         menu.append(&tricks).ok()?;
+        menu.append(&wardrobe).ok()?;
         menu.append(&start).ok()?;
         menu.append(&PredefinedMenuItem::separator()).ok()?;
         menu.append(&MenuItem::with_id("quit", "Thoát", true, None)).ok()?;
@@ -55,7 +77,12 @@ impl Tray {
             .with_icon(Icon::from_rgba(icon_pixels(library), 32, 32).ok()?)
             .build()
             .ok()?;
-        Some(Tray { _icon: tray, autostart: start })
+        Some(Tray { _icon: tray, autostart: start, hats, cape })
+    }
+
+    fn outfit(&self) -> Outfit {
+        let hat = self.hats.iter().find(|h| h.1.is_checked()).map_or(Hat::None, |h| h.0);
+        Outfit { hat, cape: self.cape.is_checked() }
     }
 
     /// The next thing picked in the menu, if any.
@@ -68,7 +95,15 @@ impl Tray {
                     autostart::set(autostart::NAME, self.autostart.is_checked());
                     self.autostart.set_checked(autostart::is_on(autostart::NAME));
                 }
+                "cape" => return Some(Command::Wear(self.outfit())),
                 id => {
+                    if let Some(&(hat, ..)) = HATS.iter().find(|h| h.1 == id) {
+                        // The ticks behave as radio buttons.
+                        for (other, item) in &self.hats {
+                            item.set_checked(*other == hat);
+                        }
+                        return Some(Command::Wear(self.outfit()));
+                    }
                     if let Some(&(trick, _)) = TRICK_MENU.iter().find(|t| t.0 == id) {
                         return Some(Command::Play(trick));
                     }

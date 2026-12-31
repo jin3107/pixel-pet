@@ -241,6 +241,16 @@ impl Pet {
         }
     }
 
+    /// Puts the pet straight into a state, with its parachute out where that state can have one.
+    #[cfg(test)]
+    pub fn force(&mut self, state: State, facing: f64) {
+        self.facing = facing;
+        self.fall_chute = true;
+        self.land_chute = true;
+        self.enter(state);
+        self.age = 40;
+    }
+
     pub fn grab(&mut self, cursor: (f64, f64)) {
         self.grab = (cursor.0 - self.x, cursor.1 - self.y);
         self.pose = Pose::default();
