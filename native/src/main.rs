@@ -6,11 +6,13 @@
 
 mod accessories;
 mod autostart;
+mod bubble;
 mod clips;
 mod config;
 mod pet;
 mod pose;
 mod tray;
+mod window;
 
 use std::num::NonZeroU32;
 use std::rc::Rc;
@@ -20,28 +22,27 @@ use softbuffer::{Context, Surface};
 use windows_sys::Win32::Foundation::{POINT, RECT, SYSTEMTIME};
 use windows_sys::Win32::System::SystemInformation::{GetLocalTime, GetTickCount};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetCursorPos, GetWindowLongPtrW, LWA_COLORKEY, SPI_GETWORKAREA, SetLayeredWindowAttributes,
-    SetWindowLongPtrW, SystemParametersInfoW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-};
+use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, SPI_GETWORKAREA, SystemParametersInfoW};
 use winit::application::ApplicationHandler;
 use winit::dpi::{PhysicalPosition, PhysicalSize};
 use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::platform::windows::WindowAttributesExtWindows;
-use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use winit::window::{Window, WindowId, WindowLevel};
+use winit::window::{Window, WindowId};
 
 use accessories::{Moment, Outfit};
+use bubble::Bubble;
 use clips::{COLS, Library, ROWS};
 use pet::{Pet, Senses, State};
+use config::Config;
 use tray::{Command, Tray};
+use window::{KEY, key_window, overlay_attributes};
 
 const TICK: Duration = Duration::from_millis(30);
-const KEY: u32 = 0x00FF00FF;
 // Where the 66x66 box of the Electron pet sits on the grid: its centre column and the row the feet stand on.
 const CENTRE_COL: f64 = 24.0;
 const FEET_ROW: f64 = 44.0;
+// Rows from the ground to the top of the raised claw in the talking pose: the bubble goes above it.
+const TALK_ROWS: i32 = 22;
 
 struct View {
     window: Rc<Window>,
@@ -54,8 +55,13 @@ struct View {
     grid: Vec<u32>,
     shown: Vec<u32>,
     position: (i32, i32),
-    outfit: Outfit,
+    config: Config,
     started: Instant,
+    bubble: Option<Bubble>,
+    /// the message waiting for its bubble
+    message: Option<String>,
+    next_care: Instant,
+    seed: u64,
 }
 
 impl View {
@@ -79,6 +85,40 @@ impl View {
         }
     }
 
+    /// Somewhere between the chosen interval and a quarter more.
+    fn schedule_care(&mut self) {
+        self.seed ^= self.seed << 13;
+        self.seed ^= self.seed >> 7;
+        self.seed ^= self.seed << 17;
+        let base = u64::from(self.config.interval) * 60;
+        self.next_care = Instant::now() + Duration::from_secs(base + self.seed % (base / 4));
+    }
+
+    fn say(&mut self) {
+        let mut messages = config::messages();
+        let message = messages.swap_remove((self.seed >> 8) as usize % messages.len());
+        if self.pet.say(message.chars().count()) {
+            self.bubble = None;
+            self.message = Some(message);
+        }
+    }
+
+    /// Shows the bubble once the pet has stopped to talk, and drops it when the pet does something else.
+    fn update_bubble(&mut self, event_loop: &ActiveEventLoop) {
+        if !self.pet.talking {
+            self.bubble = None;
+            self.message = None;
+        } else if let Some(message) = self.message.take() {
+            let area = self.senses().area;
+            let anchor = (
+                ((self.pet.x + 33.0) * self.scale).round() as i32,
+                ((self.pet.y + 62.0) * self.scale).round() as i32 - TALK_ROWS * self.cell,
+            );
+            let sides = ((area.0 * self.scale) as i32, (area.2 * self.scale) as i32);
+            self.bubble = Bubble::new(event_loop, &message, anchor, sides, self.scale);
+        }
+    }
+
     fn step(&mut self) {
         let senses = self.senses();
         self.pet.tick(&senses, &self.library);
@@ -92,7 +132,7 @@ impl View {
             self.window.set_outer_position(PhysicalPosition::new(position.0, position.1));
         }
 
-        compose(&mut self.grid, &self.library, &self.pet, self.outfit, self.started.elapsed().as_millis() as u64);
+        compose(&mut self.grid, &self.library, &self.pet, self.config.outfit, self.started.elapsed().as_millis() as u64);
         if self.grid != self.shown {
             self.shown.copy_from_slice(&self.grid);
             self.window.request_redraw();
@@ -141,19 +181,6 @@ fn compose(grid: &mut [u32], library: &Library, pet: &Pet, outfit: Outfit, clock
     accessories::dress(grid, KEY, outfit, moment);
 }
 
-fn make_colour_keyed(window: &Window) {
-    let Ok(handle) = window.window_handle() else { return };
-    let RawWindowHandle::Win32(win32) = handle.as_raw() else { return };
-    let hwnd = win32.hwnd.get() as *mut core::ffi::c_void;
-    // COLORREF is 0x00BBGGRR; magenta reads the same either way.
-    unsafe {
-        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        let extra = WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | extra as isize);
-        SetLayeredWindowAttributes(hwnd, KEY, 0, LWA_COLORKEY);
-    }
-}
-
 #[derive(Default)]
 struct App {
     view: Option<View>,
@@ -166,21 +193,13 @@ impl ApplicationHandler for App {
         if self.view.is_some() {
             return;
         }
-        let attributes = Window::default_attributes()
-            .with_title("Pixel Pet")
-            .with_decorations(false)
-            .with_resizable(false)
-            .with_window_level(WindowLevel::AlwaysOnTop)
-            .with_skip_taskbar(true)
-            .with_undecorated_shadow(false)
-            .with_active(false)
-            .with_inner_size(PhysicalSize::new(COLS as u32 * 2, ROWS as u32 * 2));
+        let attributes = overlay_attributes().with_inner_size(PhysicalSize::new(COLS as u32 * 2, ROWS as u32 * 2));
         let window = Rc::new(event_loop.create_window(attributes).expect("window"));
         let scale = window.scale_factor();
         // Whole device pixels per cell, the same size the Electron pet uses.
         let cell = ((1.345 * scale).round() as i32).max(1);
         let _ = window.request_inner_size(PhysicalSize::new((COLS * cell) as u32, (ROWS * cell) as u32));
-        make_colour_keyed(&window);
+        key_window(&window, 0);
 
         let context = Context::new(window.clone()).expect("context");
         let surface = Surface::new(&context, window.clone()).expect("surface");
@@ -196,12 +215,17 @@ impl ApplicationHandler for App {
             grid: vec![KEY; cells],
             shown: vec![0; cells],
             position: (i32::MIN, i32::MIN),
-            outfit: config::load(),
+            config: config::load(),
             started: Instant::now(),
+            bubble: None,
+            message: None,
+            next_care: Instant::now(),
+            seed: seed | 1,
         };
         view.pet = Pet::new(seed, view.senses().area);
+        view.schedule_care();
         view.step();
-        self.tray = Tray::new(&view.library, view.outfit);
+        self.tray = Tray::new(&view.library, view.config);
         if self.tray.is_none() {
             // Without the menu there would be no way to quit.
             event_loop.exit();
@@ -209,8 +233,17 @@ impl ApplicationHandler for App {
         self.view = Some(view);
     }
 
-    fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         let Some(view) = self.view.as_mut() else { return };
+        if let Some(bubble) = view.bubble.as_mut().filter(|b| b.id() == id) {
+            if event == WindowEvent::RedrawRequested {
+                bubble.draw();
+            }
+            return;
+        }
+        if id != view.window.id() {
+            return; // a bubble that is already gone
+        }
         match event {
             WindowEvent::RedrawRequested => view.draw(),
             WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => {
@@ -239,16 +272,28 @@ impl ApplicationHandler for App {
                         return;
                     }
                     Command::Wear(outfit) => {
-                        view.outfit = outfit;
-                        config::save(outfit);
+                        view.config.outfit = outfit;
+                        config::save(view.config);
                     }
+                    Command::Care { on, interval } => {
+                        view.config.care = on;
+                        view.config.interval = interval;
+                        config::save(view.config);
+                        view.schedule_care();
+                    }
+                    Command::SayNow => view.say(),
                     Command::Play(trick) => {
                         let area = view.senses().area;
                         view.pet.play(trick, area);
                     }
                 }
             }
+            if view.config.care && now >= view.next_care {
+                view.say();
+                view.schedule_care();
+            }
             view.step();
+            view.update_bubble(event_loop);
             // Keep the beat, but do not try to catch up after the machine was asleep.
             let next = due + TICK;
             self.next_tick = Some(if next < now { now + TICK } else { next });
@@ -265,6 +310,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use window::KEY;
     use accessories::Hat;
     use std::io::Write;
 

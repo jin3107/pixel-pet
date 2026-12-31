@@ -145,6 +145,8 @@ pub struct Pet {
     /// ticks spent in the current animation
     pub age: u64,
     pub blinking: bool,
+    /// a care message is showing
+    pub talking: bool,
     frames: f64,
     target_x: f64,
     vy: f64,
@@ -180,6 +182,7 @@ impl Pet {
             pose: Pose::default(),
             age: 0,
             blinking: false,
+            talking: false,
             frames: 60.0,
             target_x: 0.0,
             vy: 0.0,
@@ -228,6 +231,7 @@ impl Pet {
             State::Code(phase) => CODE[phase].0.into(),
             State::Jump => "jump".into(),
             State::Soccer => "soccer".into(),
+            State::Think if self.talking => "talk".into(),
             State::Think => "think".into(),
             State::Sleep => "sleep".into(),
             State::Stretch => "stretch".into(),
@@ -287,6 +291,7 @@ impl Pet {
         if self.state != state {
             self.state = state;
             self.age = 0;
+            self.talking = false;
         }
     }
 
@@ -370,6 +375,20 @@ impl Pet {
                 self.enter(State::Emote(name));
             }
         }
+    }
+
+    /// Stops to say a message of `length` characters. False when it is in no position to.
+    pub fn say(&mut self, length: usize) -> bool {
+        if matches!(self.state, State::Held | State::Fall | State::Rocket | State::Land | State::Climb(_)) {
+            return false;
+        }
+        self.fleeing = false;
+        self.napping = false;
+        self.frames = (length as f64 * 9.0).clamp(200.0, 360.0);
+        self.enter(State::Think);
+        self.age = 0;
+        self.talking = true;
+        true
     }
 
     /// A trick picked from the tray. Ignored while the pet is in the air or in the hand.
@@ -615,6 +634,16 @@ mod tests {
             let name = pet.clip_name();
             assert!(library.has(&name) && name != "idle", "{trick} shows {name}");
         }
+    }
+
+    #[test]
+    fn a_message_stops_the_pet_until_it_is_read() {
+        let mut pet = Pet::new(5, AREA);
+        assert!(pet.say(20) && pet.clip_name() == "talk");
+        pet.play("jump", AREA);
+        assert!(!pet.talking);
+        pet.grab((0.0, 0.0));
+        assert!(!pet.say(20));
     }
 
     /// Hours of behaviour with drops and naps: every state must have its own animation and stay on screen.

@@ -1,4 +1,4 @@
-//! Tray icon and its menu: play a trick, dress up, start with Windows, quit.
+//! Tray icon and its menu: play a trick, dress up, care messages, start with Windows, quit.
 
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
@@ -6,11 +6,14 @@ use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 use crate::accessories::{Hat, Outfit};
 use crate::autostart;
 use crate::clips::{COLS, Library, ROWS};
+use crate::config::{self, Config, INTERVALS};
 use crate::pet::TRICK_MENU;
 
 pub enum Command {
     Play(&'static str),
     Wear(Outfit),
+    Care { on: bool, interval: u32 },
+    SayNow,
     Quit,
 }
 
@@ -19,6 +22,8 @@ pub struct Tray {
     autostart: CheckMenuItem,
     hats: Vec<(Hat, CheckMenuItem)>,
     cape: CheckMenuItem,
+    care: CheckMenuItem,
+    intervals: Vec<(u32, CheckMenuItem)>,
 }
 
 const HATS: [(Hat, &str, &str); 4] = [
@@ -49,7 +54,8 @@ fn icon_pixels(library: &Library) -> Vec<u8> {
 
 impl Tray {
     /// Must be called on the thread that runs the event loop, once it is running.
-    pub fn new(library: &Library, outfit: Outfit) -> Option<Self> {
+    pub fn new(library: &Library, config: Config) -> Option<Self> {
+        let outfit = config.outfit;
         let tricks = Submenu::new("Chọn trick", true);
         for (id, label) in TRICK_MENU {
             tricks.append(&MenuItem::with_id(id, label, true, None)).ok()?;
@@ -64,10 +70,25 @@ impl Tray {
         let cape = CheckMenuItem::with_id("cape", "Đồ đi kèm (áo choàng, khăn)", true, outfit.cape, None);
         wardrobe.append(&PredefinedMenuItem::separator()).ok()?;
         wardrobe.append(&cape).ok()?;
+        let reminders = Submenu::new("Nhắc nhở", true);
+        let care = CheckMenuItem::with_id("care", "Bật nhắc nhở", true, config.care, None);
+        reminders.append(&care).ok()?;
+        reminders.append(&PredefinedMenuItem::separator()).ok()?;
+        let mut intervals = Vec::new();
+        for minutes in INTERVALS {
+            let label = format!("Mỗi {minutes} phút");
+            let item = CheckMenuItem::with_id(format!("every-{minutes}"), label, true, config.interval == minutes, None);
+            reminders.append(&item).ok()?;
+            intervals.push((minutes, item));
+        }
+        reminders.append(&PredefinedMenuItem::separator()).ok()?;
+        reminders.append(&MenuItem::with_id("say-now", "Nói ngay", true, None)).ok()?;
+        reminders.append(&MenuItem::with_id("edit-messages", "Sửa câu nhắc...", true, None)).ok()?;
         let start = CheckMenuItem::with_id("autostart", "Chạy cùng Windows", true, autostart::is_on(autostart::NAME), None);
         let menu = Menu::new();
         menu.append(&tricks).ok()?;
         menu.append(&wardrobe).ok()?;
+        menu.append(&reminders).ok()?;
         menu.append(&start).ok()?;
         menu.append(&PredefinedMenuItem::separator()).ok()?;
         menu.append(&MenuItem::with_id("quit", "Thoát", true, None)).ok()?;
@@ -77,12 +98,17 @@ impl Tray {
             .with_icon(Icon::from_rgba(icon_pixels(library), 32, 32).ok()?)
             .build()
             .ok()?;
-        Some(Tray { _icon: tray, autostart: start, hats, cape })
+        Some(Tray { _icon: tray, autostart: start, hats, cape, care, intervals })
     }
 
     fn outfit(&self) -> Outfit {
         let hat = self.hats.iter().find(|h| h.1.is_checked()).map_or(Hat::None, |h| h.0);
         Outfit { hat, cape: self.cape.is_checked() }
+    }
+
+    fn care_choice(&self) -> Command {
+        let interval = self.intervals.iter().find(|i| i.1.is_checked()).map_or(60, |i| i.0);
+        Command::Care { on: self.care.is_checked(), interval }
     }
 
     /// The next thing picked in the menu, if any.
@@ -96,7 +122,16 @@ impl Tray {
                     self.autostart.set_checked(autostart::is_on(autostart::NAME));
                 }
                 "cape" => return Some(Command::Wear(self.outfit())),
+                "care" => return Some(self.care_choice()),
+                "say-now" => return Some(Command::SayNow),
+                "edit-messages" => config::edit_messages(),
                 id => {
+                    if let Some(&(minutes, _)) = self.intervals.iter().find(|i| format!("every-{}", i.0) == id) {
+                        for (other, item) in &self.intervals {
+                            item.set_checked(*other == minutes);
+                        }
+                        return Some(self.care_choice());
+                    }
                     if let Some(&(hat, ..)) = HATS.iter().find(|h| h.1 == id) {
                         // The ticks behave as radio buttons.
                         for (other, item) in &self.hats {
