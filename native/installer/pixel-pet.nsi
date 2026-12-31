@@ -2,9 +2,20 @@
 ; Built by build.ps1, which passes VERSION, SOURCE (the exe), ICON and OUTPUT.
 Unicode True
 
-!define NAME "Pixel Pet Native"
+; The names can be overridden to try the installer without touching a real installation.
+!ifndef NAME
+  !define NAME "Pixel Pet"
+  !define FOLDER "PixelPet"
+  !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\PixelPetNative"
+  !define MUTEX "PixelPetNative.running"
+  ; The Electron app: installed for all users, so removing it needs an administrator.
+  !define OLD_ROOT HKLM
+  !define OLD_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\b2005aa5-24cb-5d7f-aa83-eec2875a953c"
+  !define VERB "runas"
+!endif
 !define EXE "pixel-pet-native.exe"
-!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\PixelPetNative"
+; What 0.1.0 called its shortcuts.
+!define FORMER "Pixel Pet Native"
 !define RUN "Software\Microsoft\Windows\CurrentVersion\Run"
 !define APPROVED "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
 
@@ -13,7 +24,7 @@ Unicode True
 
 Name "${NAME}"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\${NAME}"
+InstallDir "$LOCALAPPDATA\Programs\${FOLDER}"
 ; A later install, the silent update included, goes where the first one did.
 InstallDirRegKey HKCU "${UNINSTALL}" "InstallLocation"
 RequestExecutionLevel user
@@ -35,7 +46,7 @@ SetCompressor /SOLID lzma
 Function ${un}WaitForPet
   StrCpy $1 0
   again:
-    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "PixelPetNative.running") p .r0'
+    System::Call 'kernel32::OpenMutexW(i 0x00100000, i 0, w "${MUTEX}") p .r0'
     StrCmp $0 0 gone
     System::Call 'kernel32::CloseHandle(p r0)'
     IntOp $1 $1 + 1
@@ -55,12 +66,43 @@ FunctionEnd
 !insertmacro WaitForPet ""
 !insertmacro WaitForPet "un."
 
+; The Electron updater runs us with --updated, without /S: install without pages and bring the pet back.
+Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "--updated" $1
+  IfErrors +2
+    SetSilent silent
+FunctionEnd
+
+; Removes the Electron pet. Its own uninstaller does the work, after Windows asks for permission.
+Function RemoveOld
+  SetRegView 64
+  ReadRegStr $0 ${OLD_ROOT} "${OLD_KEY}" "UninstallString"
+  SetRegView 32
+  ; "C:\...\Uninstall Pixel Pet.exe" /allusers
+  StrCpy $1 $0 "" -11
+  StrCmp $1 '" /allusers' 0 done
+  StrCpy $2 $0 -11 1
+  IfFileExists "$2" 0 done
+  ClearErrors
+  ExecShell "${VERB}" "$2" "/allusers /S"
+  IfErrors 0 done
+    MessageBox MB_OK|MB_ICONINFORMATION "Bản Pixel Pet cũ vẫn còn. Gỡ nó trong Windows Settings > Apps.$\n$\nThe old Pixel Pet is still installed. Remove it in Windows Settings > Apps." /SD IDOK
+  done:
+FunctionEnd
+
 Section
   Call WaitForPet
   SetOutPath "$INSTDIR"
   File "/oname=${EXE}" "${SOURCE}"
   File "/oname=icon.ico" "${ICON}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
+  ; First the old app's choices, then the old app.
+  ExecWait '"$INSTDIR\${EXE}" --migrate'
+  Call RemoveOld
+  Delete "$SMPROGRAMS\${FORMER}.lnk"
+  Delete "$DESKTOP\${FORMER}.lnk"
   CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico"
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${NAME}"
@@ -70,12 +112,17 @@ Section
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegDWORD HKCU "${UNINSTALL}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL}" "NoRepair" 1
-  ; An update passes /RUN to bring the pet back.
+  ; Our updater passes /RUN to bring the pet back, the Electron one --force-run.
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/RUN" $1
-  IfErrors +2
+  IfErrors 0 start
+  ClearErrors
+  ${GetOptions} $0 "--force-run" $1
+  IfErrors done
+  start:
     Exec '"$INSTDIR\${EXE}"'
+  done:
 SectionEnd
 
 ; Settings in %APPDATA%\pixel-pet-native are left in place.

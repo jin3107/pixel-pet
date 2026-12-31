@@ -34,9 +34,13 @@ pub struct Model {
 }
 
 impl Model {
-    fn parse(text: &str) -> Model {
+    pub fn default_provider() -> Model {
         let (_, _, endpoint, model, effort) = PROVIDERS[0];
-        let mut result = Model { endpoint: endpoint.into(), model: model.into(), effort: effort.into() };
+        Model { endpoint: endpoint.into(), model: model.into(), effort: effort.into() }
+    }
+
+    fn parse(text: &str) -> Model {
+        let mut result = Model::default_provider();
         for (key, value) in text.trim_start_matches('\u{feff}').lines().filter_map(|l| l.split_once('=')) {
             let value = value.trim().to_string();
             match key.trim() {

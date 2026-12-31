@@ -14,6 +14,7 @@ mod config;
 mod http;
 mod instance;
 mod lang;
+mod migrate;
 mod pet;
 mod pose;
 mod secret;
@@ -510,6 +511,11 @@ impl ApplicationHandler for App {
 }
 
 fn main() {
+    // The installer asks for this while no pet is running.
+    if std::env::args().any(|arg| arg == "--migrate") {
+        migrate::run();
+        return;
+    }
     if !instance::claim(instance::NAME) {
         return;
     }
