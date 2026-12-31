@@ -9,9 +9,11 @@ mod autostart;
 mod bubble;
 mod clips;
 mod config;
+mod instance;
 mod pet;
 mod pose;
 mod tray;
+mod update;
 mod window;
 
 use std::num::NonZeroU32;
@@ -35,6 +37,7 @@ use clips::{COLS, Library, ROWS};
 use pet::{Pet, Senses, State};
 use config::Config;
 use tray::{Command, Tray};
+use update::{Event, Updater};
 use window::{KEY, key_window, overlay_attributes};
 
 const TICK: Duration = Duration::from_millis(30);
@@ -97,6 +100,10 @@ impl View {
     fn say(&mut self) {
         let mut messages = config::messages();
         let message = messages.swap_remove((self.seed >> 8) as usize % messages.len());
+        self.announce(message);
+    }
+
+    fn announce(&mut self, message: String) {
         if self.pet.say(message.chars().count()) {
             self.bubble = None;
             self.message = Some(message);
@@ -185,6 +192,7 @@ fn compose(grid: &mut [u32], library: &Library, pet: &Pet, outfit: Outfit, clock
 struct App {
     view: Option<View>,
     tray: Option<Tray>,
+    updater: Option<Updater>,
     next_tick: Option<Instant>,
 }
 
@@ -230,6 +238,7 @@ impl ApplicationHandler for App {
             // Without the menu there would be no way to quit.
             event_loop.exit();
         }
+        self.updater = Some(Updater::start());
         self.view = Some(view);
     }
 
@@ -282,9 +291,30 @@ impl ApplicationHandler for App {
                         view.schedule_care();
                     }
                     Command::SayNow => view.say(),
+                    Command::CheckUpdate => {
+                        if let Some(updater) = &self.updater {
+                            updater.check_now();
+                        }
+                    }
                     Command::Play(trick) => {
                         let area = view.senses().area;
                         view.pet.play(trick, area);
+                    }
+                }
+            }
+            while let Some(event) = self.updater.as_ref().and_then(|u| u.events.try_recv().ok()) {
+                match event {
+                    Event::Found(version) => {
+                        let version = update::text(version);
+                        if let Some(tray) = &self.tray {
+                            tray.offer_update(&version);
+                        }
+                        view.announce(format!("Có bản {version} rồi đó! Mở menu ở khay hệ thống để cập nhật nha."));
+                    }
+                    Event::Quit => {
+                        self.tray = None;
+                        event_loop.exit();
+                        return;
                     }
                 }
             }
@@ -303,6 +333,9 @@ impl ApplicationHandler for App {
 }
 
 fn main() {
+    if !instance::claim(instance::NAME) {
+        return;
+    }
     let event_loop = EventLoop::new().expect("event loop");
     event_loop.run_app(&mut App::default()).expect("run");
 }

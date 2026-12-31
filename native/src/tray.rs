@@ -1,4 +1,4 @@
-//! Tray icon and its menu: play a trick, dress up, care messages, start with Windows, quit.
+//! Tray icon and its menu: play a trick, dress up, care messages, start with Windows, updates, quit.
 
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
@@ -8,12 +8,14 @@ use crate::autostart;
 use crate::clips::{COLS, Library, ROWS};
 use crate::config::{self, Config, INTERVALS};
 use crate::pet::TRICK_MENU;
+use crate::update;
 
 pub enum Command {
     Play(&'static str),
     Wear(Outfit),
     Care { on: bool, interval: u32 },
     SayNow,
+    CheckUpdate,
     Quit,
 }
 
@@ -24,6 +26,7 @@ pub struct Tray {
     cape: CheckMenuItem,
     care: CheckMenuItem,
     intervals: Vec<(u32, CheckMenuItem)>,
+    update: MenuItem,
 }
 
 const HATS: [(Hat, &str, &str); 4] = [
@@ -91,6 +94,10 @@ impl Tray {
         menu.append(&reminders).ok()?;
         menu.append(&start).ok()?;
         menu.append(&PredefinedMenuItem::separator()).ok()?;
+        menu.append(&MenuItem::new(format!("Phiên bản {}", env!("CARGO_PKG_VERSION")), false, None)).ok()?;
+        // A run from the source tree has nothing to replace.
+        let check = MenuItem::with_id("update", "Kiểm tra cập nhật", update::installed(), None);
+        menu.append(&check).ok()?;
         menu.append(&MenuItem::with_id("quit", "Thoát", true, None)).ok()?;
         let tray = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
@@ -98,7 +105,11 @@ impl Tray {
             .with_icon(Icon::from_rgba(icon_pixels(library), 32, 32).ok()?)
             .build()
             .ok()?;
-        Some(Tray { _icon: tray, autostart: start, hats, cape, care, intervals })
+        Some(Tray { _icon: tray, autostart: start, hats, cape, care, intervals, update: check })
+    }
+
+    pub fn offer_update(&self, version: &str) {
+        self.update.set_text(format!("Cập nhật lên {version}..."));
     }
 
     fn outfit(&self) -> Outfit {
@@ -124,6 +135,7 @@ impl Tray {
                 "cape" => return Some(Command::Wear(self.outfit())),
                 "care" => return Some(self.care_choice()),
                 "say-now" => return Some(Command::SayNow),
+                "update" => return Some(Command::CheckUpdate),
                 "edit-messages" => config::edit_messages(),
                 id => {
                     if let Some(&(minutes, _)) = self.intervals.iter().find(|i| format!("every-{}", i.0) == id) {
