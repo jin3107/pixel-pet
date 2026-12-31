@@ -1,5 +1,5 @@
-//! Updates from GitHub Releases. The native build has its own channel, releases tagged `native-vX.Y.Z` that are never
-//! marked "latest", so the Electron updater does not see them and this one does not see Electron's.
+//! Updates from GitHub Releases tagged `vX.Y.Z`. The installer keeps the name the Electron one had, so the README link
+//! and the Electron updater both lead to it.
 //!
 //! Everything, dialogs included, runs on a worker thread; the pet keeps moving while it works.
 
@@ -14,8 +14,8 @@ use crate::lang::{english, tr};
 use crate::window::message;
 
 const RELEASES: &str = "https://api.github.com/repos/jin3107/pixel-pet/releases?per_page=30";
-const TAG: &str = "native-v";
-pub const ASSET: &str = "pixel-pet-native-setup.exe";
+const TAG: &str = "v";
+pub const ASSET: &str = "pixel-pet.exe";
 const FIRST_CHECK: Duration = Duration::from_secs(60);
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
@@ -58,7 +58,7 @@ pub fn installed() -> bool {
     std::env::current_exe().is_ok_and(|exe| exe.with_file_name("uninstall.exe").exists())
 }
 
-/// The highest native release in the API's answer that carries an installer with a checksum.
+/// The highest release in the API's answer that carries an installer with a checksum.
 fn newest(json: &[u8]) -> Option<Release> {
     let releases: serde_json::Value = serde_json::from_slice(json).ok()?;
     releases.as_array()?.iter().filter_map(|release| {
@@ -159,13 +159,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn picks_the_newest_native_release() {
+    fn picks_the_newest_release() {
         let release = |tag: &str, draft: bool| {
             format!(r#"{{"tag_name":"{tag}","draft":{draft},"prerelease":false,"assets":[{{"name":"{ASSET}","browser_download_url":"https://example/{tag}","digest":"sha256:ab"}}]}}"#)
         };
-        let list = [release("v9.0.0", false), release("native-v0.2.0", false), release("native-v0.10.0", false), release("native-v0.11.0", true)];
+        let list = [release("native-v9.0.0", false), release("v1.17.0", false), release("v1.100.0", false), release("v1.101.0", true)];
         let found = newest(format!("[{}]", list.join(",")).as_bytes()).unwrap();
-        assert_eq!(found.version, (0, 10, 0));
+        assert_eq!(found.version, (1, 100, 0));
         assert!(newest(b"[]").is_none() && newest(b"{\"message\":\"rate limited\"}").is_none());
     }
 

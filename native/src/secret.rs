@@ -33,6 +33,11 @@ fn crypt(data: &[u8], protect: bool) -> Option<Vec<u8>> {
     }
 }
 
+/// Opens something another program sealed for this account.
+pub fn unprotect(data: &[u8]) -> Option<Vec<u8>> {
+    crypt(data, false)
+}
+
 fn seal(host: &str, key: &str) -> Option<Vec<u8>> {
     crypt(format!("{host}\n{key}").as_bytes(), true)
 }
