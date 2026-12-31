@@ -2,13 +2,19 @@
 
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     GWL_EXSTYLE, GetWindowLongPtrW, LWA_COLORKEY, SetLayeredWindowAttributes, SetWindowLongPtrW, WS_EX_LAYERED,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    MB_SETFOREGROUND, MessageBoxW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use winit::platform::windows::WindowAttributesExtWindows;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Window, WindowAttributes, WindowLevel};
 
 pub const KEY: u32 = 0x00FF00FF;
+
+/// A message box. Call it from a worker thread: it blocks until answered.
+pub fn message(text: &str, style: u32) -> i32 {
+    let wide = |text: &str| -> Vec<u16> { text.encode_utf16().chain([0]).collect() };
+    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide("Pixel Pet").as_ptr(), style | MB_SETFOREGROUND) }
+}
 
 pub fn overlay_attributes() -> WindowAttributes {
     Window::default_attributes()

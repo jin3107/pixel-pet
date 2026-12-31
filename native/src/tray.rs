@@ -5,6 +5,7 @@ use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 
 use crate::accessories::{Hat, Outfit};
 use crate::autostart;
+use crate::brain::{Model, PROVIDERS};
 use crate::clips::{COLS, Library, ROWS};
 use crate::config::{self, Config, INTERVALS};
 use crate::pet::TRICK_MENU;
@@ -15,6 +16,11 @@ pub enum Command {
     Wear(Outfit),
     Care { on: bool, interval: u32 },
     SayNow,
+    Watch(bool),
+    Brain(bool),
+    SaveKey,
+    ForgetKey,
+    TestBrain,
     CheckUpdate,
     Quit,
 }
@@ -27,6 +33,9 @@ pub struct Tray {
     care: CheckMenuItem,
     intervals: Vec<(u32, CheckMenuItem)>,
     update: MenuItem,
+    watch: CheckMenuItem,
+    brain: CheckMenuItem,
+    providers: Vec<CheckMenuItem>,
 }
 
 const HATS: [(Hat, &str, &str); 4] = [
@@ -87,11 +96,30 @@ impl Tray {
         reminders.append(&PredefinedMenuItem::separator()).ok()?;
         reminders.append(&MenuItem::with_id("say-now", "Nói ngay", true, None)).ok()?;
         reminders.append(&MenuItem::with_id("edit-messages", "Sửa câu nhắc...", true, None)).ok()?;
+        let mind = Submenu::new("Mini brain (LLM)", true);
+        let brain = CheckMenuItem::with_id("brain", "Bật Mini brain", true, config.brain, None);
+        mind.append(&brain).ok()?;
+        mind.append(&PredefinedMenuItem::separator()).ok()?;
+        let current = Model::load().endpoint;
+        let mut providers = Vec::new();
+        for (id, label, endpoint, ..) in PROVIDERS {
+            let item = CheckMenuItem::with_id(id, label, true, endpoint == current, None);
+            mind.append(&item).ok()?;
+            providers.push(item);
+        }
+        mind.append(&MenuItem::with_id("edit-brain", "Sửa endpoint, model...", true, None)).ok()?;
+        mind.append(&PredefinedMenuItem::separator()).ok()?;
+        mind.append(&MenuItem::with_id("save-key", "Lưu API key từ clipboard", true, None)).ok()?;
+        mind.append(&MenuItem::with_id("forget-key", "Xóa API key", true, None)).ok()?;
+        mind.append(&MenuItem::with_id("test-brain", "Kiểm tra kết nối", true, None)).ok()?;
+        let watch = CheckMenuItem::with_id("watch", "Pet quan sát app đang dùng", true, config.watch, None);
         let start = CheckMenuItem::with_id("autostart", "Chạy cùng Windows", true, autostart::is_on(autostart::NAME), None);
         let menu = Menu::new();
         menu.append(&tricks).ok()?;
         menu.append(&wardrobe).ok()?;
         menu.append(&reminders).ok()?;
+        menu.append(&watch).ok()?;
+        menu.append(&mind).ok()?;
         menu.append(&start).ok()?;
         menu.append(&PredefinedMenuItem::separator()).ok()?;
         menu.append(&MenuItem::new(format!("Phiên bản {}", env!("CARGO_PKG_VERSION")), false, None)).ok()?;
@@ -105,7 +133,7 @@ impl Tray {
             .with_icon(Icon::from_rgba(icon_pixels(library), 32, 32).ok()?)
             .build()
             .ok()?;
-        Some(Tray { _icon: tray, autostart: start, hats, cape, care, intervals, update: check })
+        Some(Tray { _icon: tray, autostart: start, hats, cape, care, intervals, update: check, watch, brain, providers })
     }
 
     pub fn offer_update(&self, version: &str) {
@@ -135,9 +163,22 @@ impl Tray {
                 "cape" => return Some(Command::Wear(self.outfit())),
                 "care" => return Some(self.care_choice()),
                 "say-now" => return Some(Command::SayNow),
+                "watch" => return Some(Command::Watch(self.watch.is_checked())),
                 "update" => return Some(Command::CheckUpdate),
                 "edit-messages" => config::edit_messages(),
+                "brain" => return Some(Command::Brain(self.brain.is_checked())),
+                "edit-brain" => Model::edit(),
+                "save-key" => return Some(Command::SaveKey),
+                "forget-key" => return Some(Command::ForgetKey),
+                "test-brain" => return Some(Command::TestBrain),
                 id => {
+                    if let Some(chosen) = PROVIDERS.iter().position(|p| p.0 == id) {
+                        Model::choose(chosen);
+                        for (index, item) in self.providers.iter().enumerate() {
+                            item.set_checked(index == chosen);
+                        }
+                        return None;
+                    }
                     if let Some(&(minutes, _)) = self.intervals.iter().find(|i| format!("every-{}", i.0) == id) {
                         for (other, item) in &self.intervals {
                             item.set_checked(*other == minutes);
