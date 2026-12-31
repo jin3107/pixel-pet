@@ -4,8 +4,10 @@
 // invisible and lets clicks through.
 #![windows_subsystem = "windows"]
 
+mod accessories;
 mod autostart;
 mod clips;
+mod config;
 mod pet;
 mod pose;
 mod tray;
@@ -30,6 +32,7 @@ use winit::platform::windows::WindowAttributesExtWindows;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Window, WindowId, WindowLevel};
 
+use accessories::{Moment, Outfit};
 use clips::{COLS, Library, ROWS};
 use pet::{Pet, Senses, State};
 use tray::{Command, Tray};
@@ -51,6 +54,8 @@ struct View {
     grid: Vec<u32>,
     shown: Vec<u32>,
     position: (i32, i32),
+    outfit: Outfit,
+    started: Instant,
 }
 
 impl View {
@@ -87,14 +92,7 @@ impl View {
             self.window.set_outer_position(PhysicalPosition::new(position.0, position.1));
         }
 
-        self.grid.fill(KEY);
-        let ms = (self.pet.age * TICK.as_millis() as u64) as u32;
-        if self.pet.state == State::Held {
-            self.pet.pose.paint(&mut self.grid, ms as f64 / 1000.0, self.pet.facing);
-        } else {
-            let image = self.library.clip(&self.pet.clip_name()).image_at(ms);
-            self.library.unpack(image, &mut self.grid, self.pet.facing < 0.0);
-        }
+        compose(&mut self.grid, &self.library, &self.pet, self.outfit, self.started.elapsed().as_millis() as u64);
         if self.grid != self.shown {
             self.shown.copy_from_slice(&self.grid);
             self.window.request_redraw();
@@ -117,6 +115,30 @@ impl View {
         }
         let _ = buffer.present();
     }
+}
+
+/// One frame: the animation for what the pet is doing, then its outfit on top.
+fn compose(grid: &mut [u32], library: &Library, pet: &Pet, outfit: Outfit, clock: u64) {
+    grid.fill(KEY);
+    let mirrored = pet.facing < 0.0;
+    let ms = (pet.age * TICK.as_millis() as u64) as u32;
+    if pet.state == State::Held {
+        pet.pose.paint(grid, f64::from(ms) / 1000.0, pet.facing);
+    } else {
+        let rocket = pet.state == State::Rocket && accessories::rides(outfit.hat);
+        let name = if rocket { "rocket-bare".into() } else { pet.clip_name() };
+        library.unpack(library.clip(&name).image_at(ms), grid, mirrored);
+    }
+    let chute = pet.clip_name().contains("-chute");
+    let moment = Moment {
+        walking: pet.state == State::Walk,
+        chute: chute && pet.state == State::Fall,
+        collapse: chute && matches!(pet.state, State::Land | State::Relax),
+        rocket: pet.state == State::Rocket,
+        flip: mirrored,
+        ms: clock,
+    };
+    accessories::dress(grid, KEY, outfit, moment);
 }
 
 fn make_colour_keyed(window: &Window) {
@@ -174,10 +196,12 @@ impl ApplicationHandler for App {
             grid: vec![KEY; cells],
             shown: vec![0; cells],
             position: (i32::MIN, i32::MIN),
+            outfit: config::load(),
+            started: Instant::now(),
         };
         view.pet = Pet::new(seed, view.senses().area);
         view.step();
-        self.tray = Tray::new(&view.library);
+        self.tray = Tray::new(&view.library, view.outfit);
         if self.tray.is_none() {
             // Without the menu there would be no way to quit.
             event_loop.exit();
@@ -214,6 +238,10 @@ impl ApplicationHandler for App {
                         event_loop.exit();
                         return;
                     }
+                    Command::Wear(outfit) => {
+                        view.outfit = outfit;
+                        config::save(outfit);
+                    }
                     Command::Play(trick) => {
                         let area = view.senses().area;
                         view.pet.play(trick, area);
@@ -232,4 +260,38 @@ impl ApplicationHandler for App {
 fn main() {
     let event_loop = EventLoop::new().expect("event loop");
     event_loop.run_app(&mut App::default()).expect("run");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use accessories::Hat;
+    use std::io::Write;
+
+    /// Writes rows of hats x states as a PPM, to compare by eye with the Electron pet.
+    #[test]
+    #[ignore]
+    fn outfit_sheet() {
+        let library = Library::load();
+        let states = [State::Idle, State::Walk, State::Rocket, State::Rocket, State::Fall, State::Land, State::Held, State::Emote("dance")];
+        let (cols, rows) = (COLS as usize, ROWS as usize);
+        let mut sheet = vec![0u32; cols * rows * states.len() * 3];
+        for (row, hat) in [Hat::Witch, Hat::Helmet, Hat::Beanie].into_iter().enumerate() {
+            for (column, state) in states.into_iter().enumerate() {
+                let mut pet = Pet::new(1, (0.0, 0.0, 1536.0, 816.0));
+                pet.force(state, if column == 3 { -1.0 } else { 1.0 });
+                let mut grid = vec![KEY; cols * rows];
+                compose(&mut grid, &library, &pet, Outfit { hat, cape: true }, 5000);
+                for (at, colour) in grid.into_iter().enumerate() {
+                    let (x, y) = (column * cols + at % cols, row * rows + at / cols);
+                    sheet[y * cols * states.len() + x] = if colour == KEY { 0x2B2F37 } else { colour };
+                }
+            }
+        }
+        let mut file = std::fs::File::create(std::env::var("SHEET").expect("SHEET")).unwrap();
+        write!(file, "P6 {} {} 255\n", cols * states.len(), rows * 3).unwrap();
+        for colour in sheet {
+            file.write_all(&colour.to_be_bytes()[1..]).unwrap();
+        }
+    }
 }

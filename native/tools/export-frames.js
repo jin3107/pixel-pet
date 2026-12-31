@@ -22,10 +22,15 @@ function capture(name) {
   const context = canvas.getContext('2d');
   const read = () => { window.PixelRenderer.draw(); return context.getImageData(0, 0, canvas.width, canvas.height).data; };
   const blink = name === 'idle-blink';
+  // The ride under a witch hat or a helmet: the rocket frames with the pack hidden and nothing painted on.
+  const bare = name === 'rocket-bare';
+  const hats = window.PetHats;
+  if (bare) window.PetHats = undefined;
   // Drop every state class first: an animation cancelled for the last state only restarts after it has left the page.
   window.__apply({ state: 'none', facing: 1 });
   document.getAnimations();
-  window.__apply({ state: blink ? 'idle' : name, facing: 1 });
+  window.__apply({ state: blink ? 'idle' : bare ? 'rocket' : name, facing: 1 });
+  document.body.classList.toggle('hat-witch', bare);
   document.querySelectorAll('.eye').forEach((eye) => eye.classList.toggle('blinking', blink));
 
   const on = (c) => document.body.classList.contains(c);
@@ -79,6 +84,8 @@ function capture(name) {
   // The marker entries only kept the loop start from merging with the frame before it.
   const frames = out.filter((f) => f.key !== null);
   animations.forEach((a) => a.cancel());
+  window.PetHats = hats;
+  document.body.classList.remove('hat-witch');
   return { frames, loopAt };
 }
 
@@ -94,7 +101,7 @@ app.whenReady().then(async () => {
   const frameIds = new Map();
   const images = [];
   const clips = [];
-  for (const name of [...STATES, 'idle-blink']) {
+  for (const name of [...STATES, 'idle-blink', 'rocket-bare']) {
     const { frames, loopAt } = await win.webContents.executeJavaScript(`(${capture})(${JSON.stringify(name)})`);
     const entries = [];
     for (const { key, ms } of frames) {
