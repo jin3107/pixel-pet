@@ -25,11 +25,13 @@ function capture(name) {
   // The ride under a witch hat or a helmet: the rocket frames with the pack hidden and nothing painted on.
   const bare = name === 'rocket-bare';
   const hats = window.PetHats;
+  // Thinking with a message showing: the bulb gives way to the text.
+  const talk = name === 'talk';
   if (bare) window.PetHats = undefined;
   // Drop every state class first: an animation cancelled for the last state only restarts after it has left the page.
   window.__apply({ state: 'none', facing: 1 });
   document.getAnimations();
-  window.__apply({ state: blink ? 'idle' : bare ? 'rocket' : name, facing: 1 });
+  window.__apply({ state: blink ? 'idle' : bare ? 'rocket' : talk ? 'think' : name, facing: 1, careMsg: talk });
   document.body.classList.toggle('hat-witch', bare);
   document.querySelectorAll('.eye').forEach((eye) => eye.classList.toggle('blinking', blink));
 
@@ -101,7 +103,7 @@ app.whenReady().then(async () => {
   const frameIds = new Map();
   const images = [];
   const clips = [];
-  for (const name of [...STATES, 'idle-blink', 'rocket-bare']) {
+  for (const name of [...STATES, 'idle-blink', 'rocket-bare', 'talk']) {
     const { frames, loopAt } = await win.webContents.executeJavaScript(`(${capture})(${JSON.stringify(name)})`);
     const entries = [];
     for (const { key, ms } of frames) {
