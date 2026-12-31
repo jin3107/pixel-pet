@@ -23,14 +23,15 @@ Meet Clawd, a little crab. It walks, plays, checks in on you, and can borrow an 
 
 [All releases](https://github.com/jin3107/pixel-pet/releases) · [Build from source](#building-from-source)
 
-Once installed, the tray menu (**Kiểm tra cập nhật**) fetches new versions for you.
+Under 1 MB, written in Rust. Once installed, the tray menu (**Check for updates**) fetches new
+versions for you.
 
 </div>
 
 > [!NOTE]
 > The installer is not code-signed, so Windows SmartScreen may warn you the first time
-> ("More info", then "Run anyway"). The interface text (tray menu, settings, default
-> check-in messages) is currently in Vietnamese.
+> ("More info", then "Run anyway"). The interface comes in Vietnamese (the default) and English:
+> pick one in **Cài đặt...** (Settings).
 
 <table align="center">
   <tr>
@@ -49,7 +50,7 @@ Once installed, the tray menu (**Kiểm tra cập nhật**) fetches new versions
 - **It naps.** Leave the mouse and keyboard alone for three minutes and Clawd dozes off, then stretches
   when you come back.
 - **It knows the date.** Around Christmas, Tết and the Mid-Autumn Festival it dresses up.
-- **It dresses up for you.** Pick a hat and a cape from the tray menu, or bring your own skin.
+- **It dresses up for you.** Pick a hat and a cape from the tray menu.
 - **It looks after you.** A short check-in now and then: drink water, stretch, rest your eyes.
 - **It is all pixels.** Every frame is flat rectangles painted on one grid, sharp at any
   display scale.
@@ -130,18 +131,13 @@ petted, `X` eyes when dropped, and opens a parachute.
 
 Clawd is the default look. The tray menu adds to it:
 
-- **Phụ kiện** (accessories): a witch hat, a helmet or a knit beanie. They are drawn on the same
+- **Accessories** (Phụ kiện): a witch hat, a helmet or a knit beanie. They are drawn on the same
   pixel grid and stay on through walking, naps and stretches.
-- **Đồ đi kèm** (matching extra): a purple cape with the witch hat or on its own, a scarf with the
+- **Extras** (Đồ đi kèm): a purple cape with the witch hat or on its own, a scarf with the
   beanie. The helmet goes without.
 - **In the air**: the hat stays on and the parachute takes its colours (knitted, for the beanie).
   Instead of the rocket pack, the witch rides a broom that sheds glitter and the helmet flies a
   little plane.
-- **Skin**: swaps Clawd for your own images. When running from source, create a `pet-skins` folder
-  next to the project folder, with one folder per skin holding frames named `<state><number>.png`
-  or `.webp` (`idle1.png`, `walk2.png`, ...). Only `idle` is required. An optional `skin.json`
-  sets frame timing and which tricks to skip. Picking an accessory switches back to Clawd.
-
 ## Screenshots
 
 ### Settings
@@ -149,7 +145,7 @@ Clawd is the default look. The tray menu adds to it:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-general-dark.png">
-    <img alt="Settings, General tab: pet name, check-in messages and how often they appear" src="docs/images/settings-general-light.png" width="420">
+    <img alt="Settings, General tab: pet name, check-in messages, how often they appear, language and theme" src="docs/images/settings-general-light.png" width="420">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-brain-dark.png">
@@ -166,7 +162,8 @@ Clawd is the default look. The tray menu adds to it:
 About once an hour it pauses and shows a short check-in (drink water, stretch,
 rest your eyes...). The bubble is its own overlay window, not an OS
 notification, so it appears even if system notifications are off. You choose
-which messages are used, add your own, and set the interval in **Settings**.
+which messages are used, add your own, and set the interval in **Settings**;
+the tray menu (**Reminders**) switches them off or says one right away.
 (If you turn on app awareness, below, it speaks at moments that fit what you are
 doing instead of on this timer.)
 
@@ -177,8 +174,8 @@ also configured in **Settings**.
 
 ### Notice what I am doing
 
-With **Pet quan sát app đang dùng** on, the pet reads the foreground window's
-process name and title every 30 seconds, using a one-shot PowerShell call. From
+With **Pet watches the app in use** on, the pet reads the foreground window's
+program name and title every 30 seconds. From
 that it works out a category (coding, chat, browsing, video, docs, game, ...),
 which it uses to:
 
@@ -207,8 +204,9 @@ xAI, a local Ollama server (no key needed), or your own.
 - **What is sent:** the hour, the activity category (for example "coding"), the
   pet's name and current action, and its last few choices. Never window
   titles or app names.
-- **Your key:** pasted in Settings, it is encrypted with the OS (Electron
-  `safeStorage`) before it is saved and never shown again. The environment
+- **Your key:** pasted in Settings (or saved from the clipboard in the tray menu),
+  it is encrypted for your Windows account before it is saved, only ever sent to
+  the provider it was saved for, and never shown again. The environment
   variables `BRAIN_API_KEY` or `XAI_API_KEY` take precedence if set.
 - **Cost:** at most one short request every 30 seconds while it is on (it only
   asks when the pet is ready for its next action). Free tiers exist at some
@@ -216,9 +214,16 @@ xAI, a local Ollama server (no key needed), or your own.
 
 ## Privacy
 
-Pixel Pet makes no network requests of its own unless you turn on **Mini brain**,
-and then only to the endpoint you chose. There is no telemetry. Settings live in
-`%APPDATA%\pixel-pet\pet-config.json`.
+There is no telemetry. An installed copy asks GitHub for new releases every few
+hours; nothing else goes over the network unless you turn on **Mini brain**, and
+then only to the endpoint you chose. Settings live in `%APPDATA%\pixel-pet-native`.
+
+## Upgrading from 1.16 or earlier
+
+Versions up to 1.16 were built with Electron. Updating to 1.17 keeps your name,
+messages, interval, accessories, app watching, Mini brain settings and API key,
+and whether the pet starts with Windows. Windows asks for administrator
+permission once, to remove the old version. Image skins are no longer supported.
 
 ## Requirements
 
@@ -226,12 +231,17 @@ and then only to the endpoint you chose. There is no telemetry. Settings live in
 
 ## Building from source
 
-```bash
-npm install
-npm start          # run the pet
-npm run lab        # Frame Lab: preview and hand-draw animation frames
-npm run dist       # build the installer
+The app lives in `native/` and needs a Rust toolchain (MSVC). The installer also
+needs NSIS 3.
+
+```powershell
+cargo run --release --manifest-path native/Cargo.toml    # run the pet
+cargo test --release --manifest-path native/Cargo.toml   # tests
+pwsh -File native/installer/build.ps1                    # build the installer
 ```
+
+The animation frames are drawn with the web tools in the repository root:
+`npm install`, then `npm run lab` for Frame Lab.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the project layout and known setup issues. To report a
 security problem, see [SECURITY.md](SECURITY.md).
