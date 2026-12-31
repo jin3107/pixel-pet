@@ -978,12 +978,10 @@ function startApp() {
 
 app.whenReady().then(() => {
   const loginSettings = app.getLoginItemSettings();
-  if (app.isPackaged && !loginSettings.openAtLogin) {
-    app.setLoginItemSettings({ openAtLogin: true });
-  }
-
   const config = loadConfig();
   if (!config.firstRunDone) {
+    // Start with Windows is on for a new install only; afterwards the tray checkbox decides.
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true });
     createSettingsWindow(true);
     return;
   }
