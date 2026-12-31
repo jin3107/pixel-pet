@@ -1,6 +1,7 @@
 //! Behaviour, ported from the tick() state machine in main.js. Positions are logical pixels and describe the same
 //! 66x66 box the Electron window occupies, so every distance and speed keeps its original value.
 
+use crate::awareness::Category;
 use crate::clips::Library;
 use crate::pose::Pose;
 
@@ -22,6 +23,11 @@ const DODGE_DIST: f64 = 260.0;
 const POINT_REACH: f64 = 220.0;
 const SLEEP_AFTER_S: f64 = 180.0;
 const TICK_MS: f64 = 30.0;
+/// How often the pet copies what the user is doing instead of picking for itself.
+const MIRROR_CHANCE: f64 = 0.7;
+/// A suggestion older than 20 seconds is stale.
+const THOUGHT_TICKS: u64 = 667;
+const MUSIC_TRICKS: [&str; 3] = ["dance", "hula", "sway"];
 
 /// Seated coding: each pose and how many ticks it lasts (typing picks its own length).
 const CODE: [(&str, f64); 12] = [
@@ -98,6 +104,12 @@ pub const TRICK_MENU: [(&str, &str); 30] = [
     ("trungthu", "Trung thu"),
 ];
 
+/// What the Mini brain may choose from.
+pub fn brain_states() -> Vec<&'static str> {
+    let basic = ["idle", "walk", "code", "jump", "soccer", "climb", "surf", "think"];
+    basic.into_iter().chain(EMOTES.iter().map(|e| e.0)).collect()
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum State {
     Idle,
@@ -134,6 +146,7 @@ pub struct Senses {
     /// seconds since the last keyboard or mouse input
     pub idle_seconds: f64,
     pub date: (u16, u8, u8),
+    pub hour: u8,
 }
 
 pub struct Pet {
@@ -147,6 +160,13 @@ pub struct Pet {
     pub blinking: bool,
     /// a care message is showing
     pub talking: bool,
+    /// what the user is doing, when the pet is allowed to look
+    activity: Category,
+    music_turn: usize,
+    /// what the Mini brain suggested for the next decision, and until which tick it holds
+    thought: Option<(&'static str, u64)>,
+    /// set when the pet reaches a decision, so the next suggestion can be asked for
+    pub deciding: bool,
     frames: f64,
     target_x: f64,
     vy: f64,
@@ -183,6 +203,10 @@ impl Pet {
             age: 0,
             blinking: false,
             talking: false,
+            activity: Category::Other,
+            music_turn: 0,
+            thought: None,
+            deciding: false,
             frames: 60.0,
             target_x: 0.0,
             vy: 0.0,
@@ -391,6 +415,35 @@ impl Pet {
         true
     }
 
+    pub fn suggest(&mut self, state: &'static str) {
+        self.thought = Some((state, self.ticks + THOUGHT_TICKS));
+    }
+
+    fn mirror_trick(&self) -> Option<&'static str> {
+        match self.activity {
+            Category::Coding => Some("code"),
+            Category::Music => Some(MUSIC_TRICKS[self.music_turn % MUSIC_TRICKS.len()]),
+            _ => None,
+        }
+    }
+
+    /// Switches over as soon as the user's activity changes, unless the pet is in the middle of something that must end.
+    pub fn observe(&mut self, activity: Category, area: (f64, f64, f64, f64)) {
+        if self.activity == activity {
+            return;
+        }
+        self.activity = activity;
+        let free = matches!(
+            self.state,
+            State::Idle | State::Walk | State::Jump | State::Soccer | State::Surf | State::Code(_) | State::Stretch | State::Emote(_)
+        );
+        let Some(trick) = self.mirror_trick().filter(|_| free) else { return };
+        if !(trick == "code" && matches!(self.state, State::Code(_))) {
+            self.fleeing = false;
+            self.start_trick(trick, area);
+        }
+    }
+
     /// A trick picked from the tray. Ignored while the pet is in the air or in the hand.
     pub fn play(&mut self, trick: &'static str, area: (f64, f64, f64, f64)) {
         if matches!(self.state, State::Held | State::Fall | State::Rocket) {
@@ -409,10 +462,41 @@ impl Pet {
     }
 
     fn next_action(&mut self, senses: &Senses, library: &Library) {
-        if senses.idle_seconds >= SLEEP_AFTER_S {
+        // Music keeps the pet awake.
+        if senses.idle_seconds >= SLEEP_AFTER_S && !matches!(self.activity, Category::Coding | Category::Music) {
             self.napping = true;
             self.facing = 1.0; // the Z's only read the right way round unflipped
             self.enter(State::Sleep);
+            return;
+        }
+        // Nobody is there to watch: stay put.
+        if self.activity == Category::Away {
+            self.idle();
+            self.frames = 300.0;
+            return;
+        }
+        self.deciding = true;
+        if let Some((state, until)) = self.thought.take()
+            && self.ticks <= until
+        {
+            match state {
+                "idle" => self.idle(),
+                "walk" => {
+                    self.target_x = self.pick_target(senses.area, 40.0);
+                    self.enter(State::Walk);
+                }
+                trick => self.start_trick(trick, senses.area),
+            }
+            return;
+        }
+        // Mirror the user most of the time, but keep some wandering so it does not look frozen.
+        if let Some(trick) = self.mirror_trick()
+            && self.random() < MIRROR_CHANCE
+        {
+            if self.activity == Category::Music {
+                self.music_turn += 1;
+            }
+            self.start_trick(trick, senses.area);
             return;
         }
         if self.just_performed {
@@ -646,6 +730,15 @@ mod tests {
         assert!(!pet.say(20));
     }
 
+    #[test]
+    fn music_sets_the_pet_dancing_and_code_sits_it_down() {
+        let mut pet = Pet::new(9, AREA);
+        pet.observe(Category::Coding, AREA);
+        assert!(matches!(pet.state, State::Code(_)));
+        pet.observe(Category::Music, AREA);
+        assert!(pet.state == State::Emote("dance"));
+    }
+
     /// Hours of behaviour with drops and naps: every state must have its own animation and stay on screen.
     #[test]
     fn every_state_has_a_clip_and_stays_on_screen() {
@@ -659,6 +752,7 @@ mod tests {
                 area: AREA,
                 idle_seconds: if away { 600.0 } else { 0.0 },
                 date: (2026, 12, 31),
+                hour: 12,
             };
             if tick % 4_000 == 3_000 {
                 pet.grab((pet.x + 10.0, pet.y + 10.0));

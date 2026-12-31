@@ -7,14 +7,10 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
-use windows_sys::Win32::Networking::WinInet::{
-    HTTP_QUERY_FLAG_NUMBER, HTTP_QUERY_STATUS_CODE, HttpQueryInfoW, INTERNET_FLAG_NO_UI, INTERNET_FLAG_RELOAD,
-    INTERNET_FLAG_SECURE, INTERNET_OPEN_TYPE_PRECONFIG, InternetCloseHandle, InternetOpenUrlW, InternetOpenW,
-    InternetReadFile,
-};
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    IDYES, MB_ICONINFORMATION, MB_ICONQUESTION, MB_SETFOREGROUND, MB_YESNO, MessageBoxW,
-};
+use windows_sys::Win32::UI::WindowsAndMessaging::{IDYES, MB_ICONINFORMATION, MB_ICONQUESTION, MB_YESNO};
+
+use crate::http::{self, Url};
+use crate::window::message;
 
 const RELEASES: &str = "https://api.github.com/repos/jin3107/pixel-pet/releases?per_page=30";
 const TAG: &str = "native-v";
@@ -84,49 +80,11 @@ fn matches(data: &[u8], sha256: &str) -> bool {
     actual.eq_ignore_ascii_case(sha256)
 }
 
-fn wide(text: &str) -> Vec<u16> {
-    text.encode_utf16().chain([0]).collect()
-}
-
-/// An HTTPS GET with the system's proxy settings; redirects are followed. Only a 200 answer counts.
+/// An HTTPS GET; redirects are followed (GitHub serves assets from another host). Only a 200 answer counts.
 fn fetch(url: &str) -> Option<Vec<u8>> {
-    if !url.starts_with("https://") {
-        return None;
-    }
-    unsafe {
-        let session = InternetOpenW(wide("pixel-pet-native").as_ptr(), INTERNET_OPEN_TYPE_PRECONFIG, std::ptr::null(), std::ptr::null(), 0);
-        if session.is_null() {
-            return None;
-        }
-        let flags = INTERNET_FLAG_SECURE | INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_UI;
-        let request = InternetOpenUrlW(session, wide(url).as_ptr(), std::ptr::null(), 0, flags, 0);
-        let mut body = None;
-        if !request.is_null() {
-            let (mut status, mut size) = (0u32, size_of::<u32>() as u32);
-            let asked = HttpQueryInfoW(request, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, (&raw mut status).cast(), &mut size, std::ptr::null_mut());
-            if asked != 0 && status == 200 {
-                let (mut data, mut chunk) = (Vec::new(), vec![0u8; 64 * 1024]);
-                loop {
-                    let mut read = 0;
-                    if InternetReadFile(request, chunk.as_mut_ptr().cast(), chunk.len() as u32, &mut read) == 0 {
-                        break;
-                    }
-                    if read == 0 {
-                        body = Some(data);
-                        break;
-                    }
-                    data.extend_from_slice(&chunk[..read as usize]);
-                }
-            }
-            InternetCloseHandle(request);
-        }
-        InternetCloseHandle(session);
-        body
-    }
-}
-
-fn message(text: &str, style: u32) -> i32 {
-    unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide("Pixel Pet").as_ptr(), style | MB_SETFOREGROUND) }
+    let url = Url::parse(url).filter(|url| url.secure)?;
+    let (status, body) = http::send(&url, "", None, true, 60_000)?;
+    (status == 200).then_some(body)
 }
 
 /// Downloads the installer, checks it against the release's checksum and starts it.

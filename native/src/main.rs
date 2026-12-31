@@ -6,12 +6,17 @@
 
 mod accessories;
 mod autostart;
+mod awareness;
+mod brain;
 mod bubble;
 mod clips;
 mod config;
+mod http;
 mod instance;
 mod pet;
 mod pose;
+mod secret;
+mod settings_file;
 mod tray;
 mod update;
 mod window;
@@ -32,13 +37,16 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{Window, WindowId};
 
 use accessories::{Moment, Outfit};
+use awareness::Category;
+use brain::{Brain, Model};
 use bubble::Bubble;
 use clips::{COLS, Library, ROWS};
 use pet::{Pet, Senses, State};
 use config::Config;
 use tray::{Command, Tray};
 use update::{Event, Updater};
-use window::{KEY, key_window, overlay_attributes};
+use window::{KEY, key_window, message, overlay_attributes};
+use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONINFORMATION, MB_ICONWARNING};
 
 const TICK: Duration = Duration::from_millis(30);
 // Where the 66x66 box of the Electron pet sits on the grid: its centre column and the row the feet stand on.
@@ -65,6 +73,10 @@ struct View {
     message: Option<String>,
     next_care: Instant,
     seed: u64,
+    memory: awareness::Memory,
+    next_look: Instant,
+    brain: Brain,
+    activity: Category,
 }
 
 impl View {
@@ -85,16 +97,73 @@ impl View {
             area: (area.left as f64 / s, area.top as f64 / s, area.right as f64 / s, area.bottom as f64 / s),
             idle_seconds: idle_ms as f64 / 1000.0,
             date: (time.wYear, time.wMonth as u8, time.wDay as u8),
+            hour: time.wHour as u8,
         }
     }
 
     /// Somewhere between the chosen interval and a quarter more.
     fn schedule_care(&mut self) {
+        let base = u64::from(self.config.interval) * 60;
+        self.next_care = Instant::now() + Duration::from_secs(base + self.random() % (base / 4));
+    }
+
+    fn random(&mut self) -> u64 {
         self.seed ^= self.seed << 13;
         self.seed ^= self.seed >> 7;
         self.seed ^= self.seed << 17;
-        let base = u64::from(self.config.interval) * 60;
-        self.next_care = Instant::now() + Duration::from_secs(base + self.seed % (base / 4));
+        self.seed
+    }
+
+    /// Glances at the window in front every so often, when that is switched on.
+    fn look(&mut self, now: Instant) {
+        if !self.config.watch || now < self.next_look {
+            return;
+        }
+        self.next_look = now + Duration::from_millis(awareness::POLL_MS);
+        let senses = self.senses();
+        let Some(sample) = awareness::sample(senses.idle_seconds) else { return };
+        let at = self.started.elapsed().as_millis() as u64;
+        let category = sample.category;
+        self.memory.push(sample, at);
+        self.activity = category;
+        self.pet.observe(category, senses.area);
+        let random = self.random();
+        if let Some((reason, line)) = self.memory.remark(at, senses.hour, random)
+            && self.announce(line.clone())
+        {
+            self.memory.said(reason, &line, at);
+        }
+    }
+
+    /// Hands the pet the brain's latest answer, and asks for the next one when the pet has just made a choice.
+    fn think(&mut self) {
+        let deciding = std::mem::take(&mut self.pet.deciding);
+        if !self.config.brain {
+            return;
+        }
+        if let Some(decision) = self.brain.take()
+            && !decision.say.is_some_and(|line| self.announce(line))
+        {
+            self.pet.suggest(decision.state);
+        }
+        if deciding {
+            let random = self.random();
+            let state = self.pet.clip_name();
+            let context = brain::Context { hour: self.senses().hour, activity: self.activity.name(), state: &state };
+            self.brain.request(context, pet::brain_states(), random);
+        }
+    }
+
+    fn set_watch(&mut self, on: bool) {
+        self.config.watch = on;
+        config::save(self.config);
+        self.next_look = Instant::now();
+        if !on {
+            self.memory = awareness::Memory::default();
+            let area = self.senses().area;
+            self.activity = Category::Other;
+            self.pet.observe(Category::Other, area);
+        }
     }
 
     fn say(&mut self) {
@@ -103,11 +172,14 @@ impl View {
         self.announce(message);
     }
 
-    fn announce(&mut self, message: String) {
-        if self.pet.say(message.chars().count()) {
+    /// False when the pet was in no position to say it.
+    fn announce(&mut self, message: String) -> bool {
+        let said = self.pet.say(message.chars().count());
+        if said {
             self.bubble = None;
             self.message = Some(message);
         }
+        said
     }
 
     /// Shows the bubble once the pet has stopped to talk, and drops it when the pet does something else.
@@ -229,6 +301,10 @@ impl ApplicationHandler for App {
             message: None,
             next_care: Instant::now(),
             seed: seed | 1,
+            memory: awareness::Memory::default(),
+            next_look: Instant::now(),
+            brain: Brain::default(),
+            activity: Category::Other,
         };
         view.pet = Pet::new(seed, view.senses().area);
         view.schedule_care();
@@ -291,6 +367,35 @@ impl ApplicationHandler for App {
                         view.schedule_care();
                     }
                     Command::SayNow => view.say(),
+                    Command::Watch(on) => view.set_watch(on),
+                    Command::Brain(on) => {
+                        view.config.brain = on;
+                        config::save(view.config);
+                        view.brain = Brain::default();
+                        if on && let Err(reason) = Model::load().target() {
+                            let reason = reason.to_string();
+                            std::thread::spawn(move || message(&reason, MB_ICONWARNING));
+                        }
+                    }
+                    Command::SaveKey => {
+                        // Read here, on the thread that owns the clipboard access; only the report waits.
+                        let saved = match Model::load().target_host() {
+                            Some(host) => secret::save_from_clipboard(&host).map(|()| format!("Đã lưu key cho {host} và xóa khỏi clipboard.")),
+                            None => Err("Địa chỉ endpoint không hợp lệ."),
+                        };
+                        view.brain = Brain::default();
+                        std::thread::spawn(move || match saved {
+                            Ok(text) => message(&text, MB_ICONINFORMATION),
+                            Err(text) => message(text, MB_ICONWARNING),
+                        });
+                    }
+                    Command::ForgetKey => secret::forget(),
+                    Command::TestBrain => {
+                        std::thread::spawn(|| match brain::test() {
+                            Ok(()) => message("Kết nối thành công.", MB_ICONINFORMATION),
+                            Err(reason) => message(&reason, MB_ICONWARNING),
+                        });
+                    }
                     Command::CheckUpdate => {
                         if let Some(updater) = &self.updater {
                             updater.check_now();
@@ -319,10 +424,15 @@ impl ApplicationHandler for App {
                 }
             }
             if view.config.care && now >= view.next_care {
-                view.say();
+                // While the pet is watching, it speaks about what it sees; the blind timer would be noise on top.
+                if !view.config.watch {
+                    view.say();
+                }
                 view.schedule_care();
             }
+            view.look(now);
             view.step();
+            view.think();
             view.update_bubble(event_loop);
             // Keep the beat, but do not try to catch up after the machine was asleep.
             let next = due + TICK;
