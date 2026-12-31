@@ -71,37 +71,37 @@ const BASIC: [&str; 7] = ["code", "jump", "soccer", "climb", "surf", "think", "s
 const RARE: [&str; 6] = ["breakdance", "confetti", "spark", "desktop", "snowman", "skate"];
 
 /// Everything the tray can replay, with its menu label.
-pub const TRICK_MENU: [(&str, &str); 30] = [
-    ("code", "Ngồi code"),
-    ("jump", "Nhảy"),
-    ("soccer", "Đá bóng"),
-    ("climb", "Leo"),
-    ("surf", "Lướt ván"),
-    ("think", "Suy nghĩ"),
-    ("stretch", "Vươn vai"),
-    ("sleep", "Ngủ gật"),
-    ("wave", "Vẫy tay"),
-    ("hula", "Nhảy hula"),
-    ("dance", "Nhảy múa"),
-    ("breakdance", "Breakdance"),
-    ("confetti", "Pháo giấy"),
-    ("happyjump", "Nhảy mừng"),
-    ("excited", "Phấn khích"),
-    ("meditate", "Thiền"),
-    ("lightbulb", "Loé ý tưởng"),
-    ("spark", "Châm ngòi"),
-    ("desktop", "Máy bàn"),
-    ("facepalm", "Che mặt"),
-    ("disappointed", "Thất vọng"),
-    ("dizzy", "Chóng mặt"),
-    ("lookaround", "Ngó quanh"),
-    ("sway", "Lắc lư"),
-    ("snowman", "Đắp người tuyết"),
-    ("skate", "Trượt băng"),
-    ("point", "Chỉ con trỏ"),
-    ("noel", "Noel"),
-    ("tet", "Tết"),
-    ("trungthu", "Trung thu"),
+pub const TRICK_MENU: [(&str, &str, &str); 30] = [
+    ("code", "Ngồi code", "Code"),
+    ("jump", "Nhảy", "Jump"),
+    ("soccer", "Đá bóng", "Play soccer"),
+    ("climb", "Leo", "Climb"),
+    ("surf", "Lướt ván", "Surf"),
+    ("think", "Suy nghĩ", "Think"),
+    ("stretch", "Vươn vai", "Stretch"),
+    ("sleep", "Ngủ gật", "Doze off"),
+    ("wave", "Vẫy tay", "Wave"),
+    ("hula", "Nhảy hula", "Hula"),
+    ("dance", "Nhảy múa", "Dance"),
+    ("breakdance", "Breakdance", "Breakdance"),
+    ("confetti", "Pháo giấy", "Confetti"),
+    ("happyjump", "Nhảy mừng", "Happy jump"),
+    ("excited", "Phấn khích", "Excited"),
+    ("meditate", "Thiền", "Meditate"),
+    ("lightbulb", "Loé ý tưởng", "Bright idea"),
+    ("spark", "Châm ngòi", "Spark"),
+    ("desktop", "Máy bàn", "Desktop computer"),
+    ("facepalm", "Che mặt", "Facepalm"),
+    ("disappointed", "Thất vọng", "Disappointed"),
+    ("dizzy", "Chóng mặt", "Dizzy"),
+    ("lookaround", "Ngó quanh", "Look around"),
+    ("sway", "Lắc lư", "Sway"),
+    ("snowman", "Đắp người tuyết", "Build a snowman"),
+    ("skate", "Trượt băng", "Ice skate"),
+    ("point", "Chỉ con trỏ", "Point at the cursor"),
+    ("noel", "Noel", "Christmas"),
+    ("tet", "Tết", "Lunar New Year"),
+    ("trungthu", "Trung thu", "Mid-Autumn"),
 ];
 
 /// What the Mini brain may choose from.
@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn every_menu_entry_plays_its_own_clip() {
         let library = Library::load();
-        for (trick, _) in TRICK_MENU {
+        for (trick, ..) in TRICK_MENU {
             let mut pet = Pet::new(3, AREA);
             pet.play(trick, AREA);
             let name = pet.clip_name();

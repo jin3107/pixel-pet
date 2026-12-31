@@ -5,6 +5,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use crate::http::{self, Url};
+use crate::lang::{english, tr};
 use crate::secret;
 use crate::settings_file;
 
@@ -25,7 +26,7 @@ pub const PROVIDERS: [(&str, &str, &str, &str, &str); 4] = [
 
 const FILE: &str = "brain.txt";
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct Model {
     pub endpoint: String,
     pub model: String,
@@ -56,16 +57,13 @@ impl Model {
         Model::parse(&settings_file::read(FILE).unwrap_or_default())
     }
 
+    pub fn save(&self) {
+        settings_file::write(FILE, &self.format());
+    }
+
     pub fn choose(provider: usize) {
         let (_, _, endpoint, model, effort) = PROVIDERS[provider];
         settings_file::write(FILE, &Model { endpoint: endpoint.into(), model: model.into(), effort: effort.into() }.format());
-    }
-
-    pub fn edit() {
-        if settings_file::read(FILE).is_none() {
-            settings_file::write(FILE, &Model::load().format());
-        }
-        settings_file::open(FILE);
     }
 
     pub fn target_host(&self) -> Option<String> {
@@ -74,13 +72,18 @@ impl Model {
 
     /// Where to send requests and with which key. Err says why it cannot be used.
     pub fn target(&self) -> Result<(Url, Option<String>), &'static str> {
-        let url = Url::parse(&self.endpoint).ok_or("Địa chỉ endpoint không hợp lệ.")?;
+        self.target_with(None)
+    }
+
+    /// The same, with a key that has not been saved yet.
+    pub fn target_with(&self, typed: Option<String>) -> Result<(Url, Option<String>), &'static str> {
+        let url = Url::parse(&self.endpoint).ok_or(tr("Địa chỉ endpoint không hợp lệ.", "The endpoint address is not valid."))?;
         if !url.secure && !url.is_local() {
-            return Err("Endpoint ngoài máy phải dùng https.");
+            return Err(tr("Endpoint ngoài máy phải dùng https.", "An endpoint off this machine must use https."));
         }
-        let key = secret::key_for(&url.host);
+        let key = typed.or_else(|| secret::key_for(&url.host));
         if key.is_none() && !url.is_local() {
-            return Err("Chưa có API key cho nhà cung cấp này.");
+            return Err(tr("Chưa có API key cho nhà cung cấp này.", "There is no API key for this provider yet."));
         }
         Ok((url, key))
     }
@@ -88,6 +91,7 @@ impl Model {
 
 /// What the brain is told about the moment.
 pub struct Context<'a> {
+    pub name: &'a str,
     pub hour: u8,
     pub activity: &'a str,
     pub state: &'a str,
@@ -100,19 +104,21 @@ pub struct Decision {
 }
 
 fn prompt(context: &Context, states: &[&str], recent: &[&str], may_say: bool) -> serde_json::Value {
+    let language = if english() { "English" } else { "Vietnamese" };
     let speech = if may_say {
-        "\"say\" is required this turn: one short line in Vietnamese, at most 10 words, in the voice of a dry, affectionate little pet. \
+        format!("\"say\" is required this turn: one short line in {language}, at most 10 words, in the voice of a dry, affectionate little pet. \
          Plain text only, no emoji. Only mention what the user is doing if \"User is currently\" names a real activity; \
          if it says other, stay generic (time of day, a small observation about yourself). Never guess apps or websites, \
-         never invent objects, places or events, never give orders."
+         never invent objects, places or events, never give orders.")
     } else {
-        "\"say\" must be null."
+        "\"say\" must be null.".to_string()
     };
     let states = serde_json::json!(states);
     let system = format!(
-        "You are the tiny brain of \"Pixel Pet\", a crab pixel desktop pet. Pick what the pet does next. \
+        "You are the tiny brain of \"{}\", a crab pixel desktop pet. Pick what the pet does next. \
          Reply with JSON only: {{\"state\": <one of {states}>, \"say\": <string or null>}}. \
-         Prefer variety and do not repeat your recent choices. {speech}"
+         Prefer variety and do not repeat your recent choices. {speech}",
+        context.name
     );
     let recent = if recent.is_empty() { "none".into() } else { recent.join(", ") };
     let user = format!(
@@ -142,21 +148,20 @@ fn chat(url: &Url, key: Option<&str>, model: &Model, messages: serde_json::Value
         headers += &format!("\r\nAuthorization: Bearer {key}");
     }
     let (status, reply) = http::send(url, &headers, Some(body.to_string().as_bytes()), false, TIMEOUT_MS)
-        .ok_or("Không kết nối được hoặc hết thời gian chờ.")?;
+        .ok_or(tr("Không kết nối được hoặc hết thời gian chờ.", "Could not connect, or timed out."))?;
     if status != 200 {
         let text: String = String::from_utf8_lossy(&reply).chars().take(200).collect();
         return Err(format!("HTTP {status} {text}"));
     }
-    let reply: serde_json::Value = serde_json::from_slice(&reply).map_err(|_| "Phản hồi không phải JSON.")?;
+    let reply: serde_json::Value = serde_json::from_slice(&reply).map_err(|_| tr("Phản hồi không phải JSON.", "The reply was not JSON."))?;
     Ok(reply["choices"][0]["message"]["content"].as_str().unwrap_or_default().into())
 }
 
-/// For the tray's test item.
-pub fn test() -> Result<(), String> {
-    let model = Model::load();
-    let (url, key) = model.target().map_err(String::from)?;
+/// Tries the model as entered, for the test buttons.
+pub fn test(model: &Model, typed: Option<String>) -> Result<(), String> {
+    let (url, key) = model.target_with(typed).map_err(String::from)?;
     let message = serde_json::json!([{ "role": "user", "content": "Reply with the single word: ok" }]);
-    chat(&url, key.as_deref(), &model, message).map(drop)
+    chat(&url, key.as_deref(), model, message).map(drop)
 }
 
 #[derive(Default)]

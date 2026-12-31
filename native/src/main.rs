@@ -13,16 +13,20 @@ mod clips;
 mod config;
 mod http;
 mod instance;
+mod lang;
 mod pet;
 mod pose;
 mod secret;
+mod settings;
 mod settings_file;
+mod theme;
 mod tray;
 mod update;
 mod window;
 
 use std::num::NonZeroU32;
 use std::rc::Rc;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use softbuffer::{Context, Surface};
@@ -39,6 +43,8 @@ use winit::window::{Window, WindowId};
 use accessories::{Moment, Outfit};
 use awareness::Category;
 use brain::{Brain, Model};
+use settings::Form;
+use lang::tr;
 use bubble::Bubble;
 use clips::{COLS, Library, ROWS};
 use pet::{Pet, Senses, State};
@@ -103,8 +109,9 @@ impl View {
 
     /// Somewhere between the chosen interval and a quarter more.
     fn schedule_care(&mut self) {
-        let base = u64::from(self.config.interval) * 60;
-        self.next_care = Instant::now() + Duration::from_secs(base + self.random() % (base / 4));
+        let (min, max) = self.config.interval;
+        let span = u64::from(max - min) * 60;
+        self.next_care = Instant::now() + Duration::from_secs(u64::from(min) * 60 + self.random() % (span + 1));
     }
 
     fn random(&mut self) -> u64 {
@@ -149,14 +156,44 @@ impl View {
         if deciding {
             let random = self.random();
             let state = self.pet.clip_name();
-            let context = brain::Context { hour: self.senses().hour, activity: self.activity.name(), state: &state };
+            let context = brain::Context { name: &self.config.name, hour: self.senses().hour, activity: self.activity.name(), state: &state };
             self.brain.request(context, pet::brain_states(), random);
+        }
+    }
+
+    /// Takes over what the settings window saved.
+    fn apply(&mut self, form: Form) {
+        config::save_messages(&form.own);
+        form.model.save();
+        if form.forget_key {
+            secret::forget();
+        }
+        if let Some(key) = &form.key {
+            let saved = form.model.target_host().ok_or(tr("Địa chỉ endpoint không hợp lệ.", "The endpoint address is not valid.")).and_then(|host| secret::save(&host, key));
+            if let Err(reason) = saved {
+                std::thread::spawn(move || message(reason, MB_ICONWARNING));
+            }
+        }
+        self.config.name = form.name;
+        self.config.interval = form.interval;
+        self.config.off = form.off;
+        self.config.brain = form.brain;
+        self.config.english = form.english;
+        self.config.theme = form.theme;
+        lang::set(form.english);
+        config::save(&self.config);
+        self.brain = Brain::default();
+        self.schedule_care();
+        if self.config.brain
+            && let Err(reason) = form.model.target()
+        {
+            std::thread::spawn(move || message(reason, MB_ICONWARNING));
         }
     }
 
     fn set_watch(&mut self, on: bool) {
         self.config.watch = on;
-        config::save(self.config);
+        config::save(&self.config);
         self.next_look = Instant::now();
         if !on {
             self.memory = awareness::Memory::default();
@@ -167,7 +204,7 @@ impl View {
     }
 
     fn say(&mut self) {
-        let mut messages = config::messages();
+        let mut messages = config::messages(self.config.off);
         let message = messages.swap_remove((self.seed >> 8) as usize % messages.len());
         self.announce(message);
     }
@@ -194,7 +231,7 @@ impl View {
                 ((self.pet.y + 62.0) * self.scale).round() as i32 - TALK_ROWS * self.cell,
             );
             let sides = ((area.0 * self.scale) as i32, (area.2 * self.scale) as i32);
-            self.bubble = Bubble::new(event_loop, &message, anchor, sides, self.scale);
+            self.bubble = Bubble::new(event_loop, &message, anchor, sides, self.scale, self.config.theme.dark());
         }
     }
 
@@ -265,6 +302,10 @@ struct App {
     view: Option<View>,
     tray: Option<Tray>,
     updater: Option<Updater>,
+    /// a newer version, to keep offering after the menu is rebuilt
+    found: Option<String>,
+    /// what the settings window saves
+    forms: Option<(Sender<Form>, Receiver<Form>)>,
     next_tick: Option<Instant>,
 }
 
@@ -309,12 +350,13 @@ impl ApplicationHandler for App {
         view.pet = Pet::new(seed, view.senses().area);
         view.schedule_care();
         view.step();
-        self.tray = Tray::new(&view.library, view.config);
+        self.tray = Tray::new(&view.library, &view.config);
         if self.tray.is_none() {
             // Without the menu there would be no way to quit.
             event_loop.exit();
         }
         self.updater = Some(Updater::start());
+        self.forms = Some(channel());
         self.view = Some(view);
     }
 
@@ -358,19 +400,28 @@ impl ApplicationHandler for App {
                     }
                     Command::Wear(outfit) => {
                         view.config.outfit = outfit;
-                        config::save(view.config);
+                        config::save(&view.config);
                     }
-                    Command::Care { on, interval } => {
+                    Command::Settings => {
+                        if let Some((sender, _)) = &self.forms {
+                            settings::open(sender.clone());
+                        }
+                    }
+                    Command::Care(on) => {
                         view.config.care = on;
-                        view.config.interval = interval;
-                        config::save(view.config);
+                        config::save(&view.config);
+                        view.schedule_care();
+                    }
+                    Command::Every(minutes) => {
+                        view.config.interval = config::preset(minutes);
+                        config::save(&view.config);
                         view.schedule_care();
                     }
                     Command::SayNow => view.say(),
                     Command::Watch(on) => view.set_watch(on),
                     Command::Brain(on) => {
                         view.config.brain = on;
-                        config::save(view.config);
+                        config::save(&view.config);
                         view.brain = Brain::default();
                         if on && let Err(reason) = Model::load().target() {
                             let reason = reason.to_string();
@@ -380,8 +431,8 @@ impl ApplicationHandler for App {
                     Command::SaveKey => {
                         // Read here, on the thread that owns the clipboard access; only the report waits.
                         let saved = match Model::load().target_host() {
-                            Some(host) => secret::save_from_clipboard(&host).map(|()| format!("Đã lưu key cho {host} và xóa khỏi clipboard.")),
-                            None => Err("Địa chỉ endpoint không hợp lệ."),
+                            Some(host) => secret::save_from_clipboard(&host).map(|()| if lang::english() { format!("Saved the key for {host} and cleared the clipboard.") } else { format!("Đã lưu key cho {host} và xóa khỏi clipboard.") }),
+                            None => Err(tr("Địa chỉ endpoint không hợp lệ.", "The endpoint address is not valid.")),
                         };
                         view.brain = Brain::default();
                         std::thread::spawn(move || match saved {
@@ -391,8 +442,8 @@ impl ApplicationHandler for App {
                     }
                     Command::ForgetKey => secret::forget(),
                     Command::TestBrain => {
-                        std::thread::spawn(|| match brain::test() {
-                            Ok(()) => message("Kết nối thành công.", MB_ICONINFORMATION),
+                        std::thread::spawn(|| match brain::test(&Model::load(), None) {
+                            Ok(()) => message(tr("Kết nối thành công.", "Connected."), MB_ICONINFORMATION),
                             Err(reason) => message(&reason, MB_ICONWARNING),
                         });
                     }
@@ -414,13 +465,29 @@ impl ApplicationHandler for App {
                         if let Some(tray) = &self.tray {
                             tray.offer_update(&version);
                         }
-                        view.announce(format!("Có bản {version} rồi đó! Mở menu ở khay hệ thống để cập nhật nha."));
+                        view.announce(if lang::english() {
+                            format!("Version {version} is out! Open the tray menu to update.")
+                        } else {
+                            format!("Có bản {version} rồi đó! Mở menu ở khay hệ thống để cập nhật nha.")
+                        });
+                        self.found = Some(version);
                     }
                     Event::Quit => {
                         self.tray = None;
                         event_loop.exit();
                         return;
                     }
+                }
+            }
+            while let Some(form) = self.forms.as_ref().and_then(|f| f.1.try_recv().ok()) {
+                view.apply(form);
+                // Built again, so a change of language reaches every item. The old icon has to go first.
+                self.tray = None;
+                self.tray = Tray::new(&view.library, &view.config);
+                match (&self.tray, &self.found) {
+                    (Some(tray), Some(version)) => tray.offer_update(version),
+                    (None, _) => event_loop.exit(),
+                    _ => {}
                 }
             }
             if view.config.care && now >= view.next_care {

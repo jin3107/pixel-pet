@@ -17,8 +17,8 @@ use winit::window::{Window, WindowId};
 
 use crate::window::{KEY, key_window, overlay_attributes};
 
-const INK: u32 = 0x2B2B2B;
-const PAPER: u32 = 0xF2F2F2;
+const DARK: u32 = 0x2B2B2B;
+const LIGHT: u32 = 0xF2F2F2;
 const MAX_WIDTH: f64 = 220.0;
 
 pub struct Picture {
@@ -39,7 +39,8 @@ fn stepped(pixels: &mut [u32], width: i32, (left, top, w, h): (i32, i32, i32, i3
 }
 
 /// Draws the bubble for `text` at the display's scale.
-pub fn picture(text: &str, scale: f64) -> Option<Picture> {
+pub fn picture(text: &str, scale: f64, dark: bool) -> Option<Picture> {
+    let (ink, paper) = if dark { (LIGHT, DARK) } else { (DARK, LIGHT) };
     let px = |v: f64| (v * scale).round() as i32;
     let (step, border, pad_x, pad_y) = (px(2.0).max(1), px(2.0).max(1), px(10.0), px(7.0));
     let mut wide: Vec<u16> = text.encode_utf16().collect();
@@ -85,19 +86,19 @@ pub fn picture(text: &str, scale: f64) -> Option<Picture> {
             let old_bitmap = SelectObject(dc, bitmap);
             let pixels = std::slice::from_raw_parts_mut(bits.cast::<u32>(), (width * height) as usize);
             pixels.fill(KEY);
-            stepped(pixels, width, (0, 0, width, box_height), step, INK);
-            stepped(pixels, width, (border, border, width - 2 * border, box_height - 2 * border), step, PAPER);
+            stepped(pixels, width, (0, 0, width, box_height), step, ink);
+            stepped(pixels, width, (border, border, width - 2 * border, box_height - 2 * border), step, paper);
             // The tail: a dark triangle of stripes with a light one inside, opening the bottom edge of the box.
             for row in 0..tail.1 {
                 let half = tail.0 / 2 - (row / step) * step;
                 let y = box_height - border + row;
                 for x in width / 2 - half..width / 2 + half {
                     let inner = (x - width / 2).abs() < half - border && row < tail.1 - border;
-                    pixels[(y * width + x) as usize] = if inner { PAPER } else { INK };
+                    pixels[(y * width + x) as usize] = if inner { paper } else { ink };
                 }
             }
             SetBkMode(dc, TRANSPARENT as i32);
-            SetTextColor(dc, INK); // grey, so the same as COLORREF
+            SetTextColor(dc, ink); // grey, so the same as COLORREF
             let left = (width - area.right) / 2;
             let mut target = RECT { left, top: border + pad_y, right: left + area.right, bottom: border + pad_y + area.bottom };
             DrawTextW(dc, wide.as_mut_ptr(), length, &mut target, flags);
@@ -124,8 +125,8 @@ pub struct Bubble {
 
 impl Bubble {
     /// `anchor` is where the tip of the tail points; the box stays between `left` and `right`. All in device pixels.
-    pub fn new(event_loop: &ActiveEventLoop, text: &str, anchor: (i32, i32), (left, right): (i32, i32), scale: f64) -> Option<Self> {
-        let picture = picture(text, scale)?;
+    pub fn new(event_loop: &ActiveEventLoop, text: &str, anchor: (i32, i32), (left, right): (i32, i32), scale: f64, dark: bool) -> Option<Self> {
+        let picture = picture(text, scale, dark)?;
         let x = (anchor.0 - picture.width / 2).clamp(left, (right - picture.width).max(left));
         let attributes = overlay_attributes()
             .with_visible(false)
@@ -165,9 +166,10 @@ mod tests {
 
     #[test]
     fn long_messages_wrap_inside_the_width_limit() {
-        let short = picture("Nay ổn không?", 1.25).unwrap();
-        let long = picture("Làm việc mệt thì nghỉ chút đã, không vội đâu.", 1.25).unwrap();
+        let short = picture("Nay ổn không?", 1.25, false).unwrap();
+        let long = picture("Làm việc mệt thì nghỉ chút đã, không vội đâu.", 1.25, true).unwrap();
+        assert!(long.pixels.contains(&DARK) && long.pixels.contains(&LIGHT));
         assert!(long.width <= 275 && long.height > short.height);
-        assert!(short.pixels.contains(&INK) && short.pixels.contains(&KEY));
+        assert!(short.pixels.contains(&DARK) && short.pixels.contains(&KEY));
     }
 }

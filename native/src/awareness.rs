@@ -5,6 +5,8 @@
 
 use std::collections::VecDeque;
 
+use crate::lang::english;
+
 use windows_sys::Win32::Foundation::{CloseHandle, RECT};
 use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
 use windows_sys::Win32::System::Threading::{
@@ -269,7 +271,12 @@ fn reason_for(s: &Snapshot, hour: u8) -> Option<Reason> {
 
 fn hours(ms: u64) -> String {
     let minutes = (ms + MIN / 2) / MIN;
-    if minutes < 60 {
+    if english() {
+        match (minutes / 60, minutes % 60) {
+            (0, m) => format!("{m} minutes"),
+            (h, m) => format!("{h}{} hours", if m >= 30 { ".5" } else { "" }),
+        }
+    } else if minutes < 60 {
         format!("{minutes} phút")
     } else {
         format!("{} tiếng{}", minutes / 60, if minutes % 60 >= 30 { " rưỡi" } else { "" })
@@ -278,6 +285,9 @@ fn hours(ms: u64) -> String {
 
 fn lines(reason: Reason, s: &Snapshot) -> Vec<String> {
     let (away, since, session) = (hours(s.returned_after), hours(s.since), hours(s.session));
+    if english() {
+        return lines_en(reason, &away, &since, &session);
+    }
     match reason {
         Reason::Returned => vec![
             format!("Về rồi hả? Đi {away} đó."),
@@ -318,6 +328,51 @@ fn lines(reason: Reason, s: &Snapshot) -> Vec<String> {
             "Mắt chắc mỏi rồi, nhìn ra xa 20 giây thử.".into(),
             format!("{session} trước màn hình rồi đó, đứng dậy đi lại chút đi."),
             "Vai bạn đang gồng đó, thả lỏng xuống thử xem.".into(),
+        ],
+    }
+}
+
+fn lines_en(reason: Reason, away: &str, since: &str, session: &str) -> Vec<String> {
+    match reason {
+        Reason::Returned => vec![
+            format!("You're back? Gone {away}."),
+            "Back again. Batteries recharged?".into(),
+            format!("I watched the machine for {away}. Nothing happened."),
+            "Look who's back. I feel less lonely.".into(),
+            "Where did you go? Tell me.".into(),
+        ],
+        Reason::Thrash => vec![
+            "So much hopping around. Looking for something?".into(),
+            "That's a lot of alt-tab. Stuck somewhere?".into(),
+            "Every window visited, none finished?".into(),
+            "You're making me dizzy. Pick one and finish it.".into(),
+            "What are you digging for?".into(),
+        ],
+        Reason::LongSocial => vec![
+            format!("{since} of scrolling. Anything new in there?"),
+            "Still no bottom? I don't think there is one.".into(),
+            format!("{since} on social media. The real work is waiting."),
+            "Close that tab and rest your eyes.".into(),
+        ],
+        Reason::LongFocus => vec![
+            format!("Head down for {session}. Stuck or on a roll?"),
+            format!("{session} straight, go walk a few steps."),
+            format!("{session} without a break. I worry about your back."),
+            "On a roll? Keep going, but drink some water first.".into(),
+            format!("I counted: {session} in that chair. Stretch a bit."),
+        ],
+        Reason::LateNight => vec![
+            "It's late and you're still at it. Will you get up tomorrow?".into(),
+            "Almost morning... this isn't that urgent.".into(),
+            "Everyone's asleep. Just you and me?".into(),
+            "That bug will look easier in the morning, trust me.".into(),
+            "Go to bed, I'll watch the machine.".into(),
+        ],
+        Reason::LongSession => vec![
+            format!("{session} at the desk. Have some water."),
+            "Eyes must be tired, look far away for 20 seconds.".into(),
+            format!("{session} of screen time, get up and move."),
+            "Your shoulders are tense, let them drop.".into(),
         ],
     }
 }
