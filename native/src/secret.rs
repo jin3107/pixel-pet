@@ -8,6 +8,7 @@ use windows_sys::Win32::Security::Cryptography::{
 use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard};
 use windows_sys::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
 
+use crate::lang::tr;
 use crate::settings_file;
 
 const FILE: &str = "brain.key";
@@ -42,10 +43,17 @@ fn open(sealed: &[u8], host: &str) -> Option<String> {
     (owner == host).then(|| key.into())
 }
 
+fn environment() -> Option<String> {
+    ["BRAIN_API_KEY", "XAI_API_KEY"].iter().find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()))
+}
+
+pub fn from_environment() -> bool {
+    environment().is_some()
+}
+
 /// An environment variable wins over the stored key.
 pub fn key_for(host: &str) -> Option<String> {
-    let env = ["BRAIN_API_KEY", "XAI_API_KEY"].iter().find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()));
-    env.or_else(|| open(&std::fs::read(settings_file::path(FILE)?).ok()?, host))
+    environment().or_else(|| open(&std::fs::read(settings_file::path(FILE)?).ok()?, host))
 }
 
 /// A key is one printable word; anything else on the clipboard is not one.
@@ -80,11 +88,15 @@ fn clipboard_key() -> Option<String> {
 
 /// Takes the key off the clipboard and stores it for `host`.
 pub fn save_from_clipboard(host: &str) -> Result<(), &'static str> {
-    let key = clipboard_key().ok_or("Clipboard không có API key. Copy key rồi chọn lại mục này.")?;
-    let sealed = seal(host, &key).ok_or("Windows không mã hóa được key.")?;
-    let path = settings_file::path(FILE).ok_or("Không tìm thấy thư mục cấu hình.")?;
+    let key = clipboard_key().ok_or(tr("Clipboard không có API key. Copy key rồi chọn lại mục này.", "No API key on the clipboard. Copy the key, then pick this again."))?;
+    save(host, &key)
+}
+
+pub fn save(host: &str, key: &str) -> Result<(), &'static str> {
+    let sealed = seal(host, key).ok_or(tr("Windows không mã hóa được key.", "Windows could not encrypt the key."))?;
+    let path = settings_file::path(FILE).ok_or(tr("Không tìm thấy thư mục cấu hình.", "The settings folder was not found."))?;
     settings_file::prepare(&path);
-    std::fs::write(path, sealed).map_err(|_| "Không ghi được file key.")
+    std::fs::write(path, sealed).map_err(|_| tr("Không ghi được file key.", "The key file could not be written."))
 }
 
 pub fn forget() {

@@ -14,6 +14,8 @@ Unicode True
 Name "${NAME}"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\${NAME}"
+; A later install, the silent update included, goes where the first one did.
+InstallDirRegKey HKCU "${UNINSTALL}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 !define MUI_ICON "${ICON}"
@@ -42,7 +44,7 @@ Function ${un}WaitForPet
     Sleep 500
     Goto again
   ask:
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Pixel Pet đang chạy. Thoát pet (menu ở khay hệ thống) rồi bấm Retry." /SD IDCANCEL IDRETRY retry
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Pixel Pet đang chạy. Thoát pet (menu ở khay hệ thống) rồi bấm Retry.$\n$\nPixel Pet is running. Quit it from its tray menu, then press Retry." /SD IDCANCEL IDRETRY retry
     Abort
   retry:
     StrCpy $1 0

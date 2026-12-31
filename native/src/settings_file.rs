@@ -23,9 +23,3 @@ pub fn write(name: &str, text: &str) -> Option<PathBuf> {
     std::fs::write(&path, text).ok()?;
     Some(path)
 }
-
-pub fn open(name: &str) {
-    if let Some(path) = path(name) {
-        let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
-    }
-}

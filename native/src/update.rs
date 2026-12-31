@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use windows_sys::Win32::UI::WindowsAndMessaging::{IDYES, MB_ICONINFORMATION, MB_ICONQUESTION, MB_YESNO};
 
 use crate::http::{self, Url};
+use crate::lang::{english, tr};
 use crate::window::message;
 
 const RELEASES: &str = "https://api.github.com/repos/jin3107/pixel-pet/releases?per_page=30";
@@ -97,22 +98,29 @@ fn install(release: &Release) -> bool {
 /// The tray item was picked: report what there is, and install if the answer is yes.
 fn from_menu(events: &Sender<Event>) {
     let Some(answer) = fetch(RELEASES) else {
-        message("Không kiểm tra được cập nhật. Kiểm tra mạng rồi thử lại nha.", MB_ICONINFORMATION);
+        message(tr("Không kiểm tra được cập nhật. Kiểm tra mạng rồi thử lại nha.", "Could not check for updates. Check the network and try again."), MB_ICONINFORMATION);
         return;
     };
     let Some(release) = newest(&answer).filter(|r| r.version > current()) else {
-        message(&format!("Bạn đang dùng bản mới nhất ({}).", text(current())), MB_ICONINFORMATION);
+        let version = text(current());
+        let newest = if english() { format!("You have the newest version ({version}).") } else { format!("Bạn đang dùng bản mới nhất ({version}).") };
+        message(&newest, MB_ICONINFORMATION);
         return;
     };
     let _ = events.send(Event::Found(release.version));
-    let question = format!("Có bản {}. Tải về và cài đặt?\n\nPet sẽ tự đóng để cài rồi mở lại.", text(release.version));
+    let version = text(release.version);
+    let question = if english() {
+        format!("Version {version} is out. Download and install it?\n\nThe pet closes to install and opens again.")
+    } else {
+        format!("Có bản {version}. Tải về và cài đặt?\n\nPet sẽ tự đóng để cài rồi mở lại.")
+    };
     if message(&question, MB_YESNO | MB_ICONQUESTION) != IDYES {
         return;
     }
     if install(&release) {
         let _ = events.send(Event::Quit);
     } else {
-        message("Không tải được bản cập nhật.", MB_ICONINFORMATION);
+        message(tr("Không tải được bản cập nhật.", "The update could not be downloaded."), MB_ICONINFORMATION);
     }
 }
 
