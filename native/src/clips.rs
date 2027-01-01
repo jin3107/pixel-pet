@@ -1,4 +1,4 @@
-//! The animations exported from the Electron renderer by tools/export-frames.js.
+//! The animations exported from the SVG sprite by renderer/export.html.
 
 use std::collections::HashMap;
 

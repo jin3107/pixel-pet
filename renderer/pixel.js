@@ -42,7 +42,7 @@
     return v;
   }
 
-  // getBoundingClientRect() cannot be used to spot display: none: Chromium 126 (Electron 31) still returns a size for a rect inside
+  // getBoundingClientRect() cannot be used to spot display: none: Chromium 126 still returns a size for a rect inside
   // a hidden group, which made every prop of every state draw at once. The computed display of the element and its ancestors is reliable.
   function isHidden(el) {
     let v = hiddenOf.get(el);

@@ -114,7 +114,7 @@
   function applyLabState(name) {
     S.state = name;
     window.PET_CLIP_OFF = true;
-    window.__labApply({ state: name, facing: 1, careMsg: false });
+    window.__apply({ state: name, facing: 1, careMsg: false });
     $('key').value = keyOf();
     S.frame = 0;
     setSim(0);

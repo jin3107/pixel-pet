@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Export frames</title>
+<style>
+  body { background: #17171b; color: #d8d8de; font: 13px/1.5 system-ui, sans-serif; }
+  /* the size of the pet's box: the layout, and so the frames, depend on it */
+  iframe { width: 66px; height: 66px; border: 0; }
+</style>
+</head>
+<body>
+  <p>Renders every animation and writes native/assets/clips.bin.</p>
+  <iframe id="pet" src="index.html"></iframe>
+  <pre id="log"></pre>
+  <script src="export.js"></script>
+</body>
+</html>

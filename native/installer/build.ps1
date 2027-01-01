@@ -8,11 +8,11 @@ $icon = Join-Path (Split-Path $native -Parent) 'build\icon.ico'
 
 $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
 if (-not $makensis) {
-  # electron-builder downloads NSIS for the Electron installer; reuse that copy.
+  # A copy that electron-builder downloaded earlier works too.
   $makensis = Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $_.Directory.Name -ne 'Bin' } | Select-Object -First 1 -ExpandProperty FullName
 }
-if (-not $makensis) { throw 'makensis not found. Install NSIS 3, or run "npm run dist" once in the repo root.' }
+if (-not $makensis) { throw 'makensis not found. Install NSIS 3.' }
 
 cargo build --release --manifest-path (Join-Path $native 'Cargo.toml')
 if ($LASTEXITCODE) { throw 'cargo build failed' }
