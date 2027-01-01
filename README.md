@@ -163,7 +163,7 @@ About once an hour it pauses and shows a short check-in (drink water, stretch,
 rest your eyes...). The bubble is its own overlay window, not an OS
 notification, so it appears even if system notifications are off. You choose
 which messages are used, add your own, and set the interval in **Settings**;
-the tray menu (**Reminders**) switches them off or says one right away.
+the tray menu (**Reminders**) switches them off.
 (If you turn on app awareness, below, it speaks at moments that fit what you are
 doing instead of on this timer.)
 

@@ -96,8 +96,10 @@ impl Tray {
             reminders.append(&item).ok()?;
             intervals.push((minutes, item));
         }
-        reminders.append(&PredefinedMenuItem::separator()).ok()?;
-        reminders.append(&MenuItem::with_id("say-now", tr("Nói ngay", "Say something now"), true, None)).ok()?;
+        if !update::installed() {
+            reminders.append(&PredefinedMenuItem::separator()).ok()?;
+            reminders.append(&MenuItem::with_id("say-now", tr("Nói ngay", "Say something now"), true, None)).ok()?;
+        }
         let mind = Submenu::new("Mini brain (LLM)", true);
         let brain = CheckMenuItem::with_id("brain", tr("Bật Mini brain", "Mini brain on"), true, config.brain, None);
         mind.append(&brain).ok()?;
@@ -118,7 +120,10 @@ impl Tray {
         let start = CheckMenuItem::with_id("autostart", tr("Chạy cùng Windows", "Start with Windows"), true, autostart::is_on(autostart::NAME), None);
         let menu = Menu::new();
         menu.append(&MenuItem::with_id("settings", tr("Cài đặt...", "Settings..."), true, None)).ok()?;
-        menu.append(&tricks).ok()?;
+        // Playing a trick or speaking on demand is for development; an installed pet chooses its own moment.
+        if !update::installed() {
+            menu.append(&tricks).ok()?;
+        }
         menu.append(&wardrobe).ok()?;
         menu.append(&reminders).ok()?;
         menu.append(&watch).ok()?;
