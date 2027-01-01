@@ -1,76 +1,13 @@
 {
   "name": "pixel-pet",
-  "version": "1.16.2",
-  "description": "A tiny pixel-art crab that walks the taskbar on your Windows desktop",
-  "main": "main.js",
+  "private": true,
+  "description": "Animation tools for Pixel Pet. The app itself is in native/.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/jin3107/pixel-pet.git"
   },
   "scripts": {
-    "start": "electron .",
-    "lab": "node scripts/lab-server.js",
-    "dist": "electron-builder --win nsis --publish never && node scripts/postbuild.js"
-  },
-  "devDependencies": {
-    "electron": "^45.3.1",
-    "electron-builder": "^26.18.0",
-    "rcedit": "^5.0.2"
-  },
-  "build": {
-    "electronLanguages": [
-      "en-US"
-    ],
-    "compression": "maximum",
-    "afterPack": "scripts/afterPack.js",
-    "appId": "com.rainy.pixelpet",
-    "productName": "Pixel Pet",
-    "files": [
-      "main.js",
-      "config.js",
-      "brain.js",
-      "updates.js",
-      "awareness/**",
-      "preload.js",
-      "bubblePreload.js",
-      "settingsPreload.js",
-      "renderer/**/*"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Pixel Pet",
-      "artifactName": "pixel-pet.exe",
-      "uninstallDisplayName": "${productName} ${version}"
-    },
-    "publish": {
-      "provider": "github",
-      "owner": "jin3107",
-      "repo": "pixel-pet"
-    },
-    "directories": {
-      "output": "dist"
-    }
-  },
-  "allowScripts": {
-    "electron@45.3.1": true
-  },
-  "overrides": {
-    "tar": "^8.1.10",
-    "cross-spawn": "^7.1.1",
-    "minimatch@>=7.0.0 <11.0.25": "^11.0.25",
-    "semver@>=7.0.0 <7.8.6": "^7.8.6"
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.11"
+    "lab": "node scripts/lab-server.js"
   }
 }

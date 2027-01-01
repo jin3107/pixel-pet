@@ -1,7 +1,5 @@
 const creature = document.getElementById('creature');
 let flipGroup = null;
-let headZone = null;
-let held = false;
 
 const CODE_PHASES = ['prep', 'raise', 'hold', 'swing', 'land', 'ears', 'sit', 'typing', 'up', 'carry', 'away', 'relax'];
 // Group classes for states.css (see the seated-coding comment there).
@@ -13,19 +11,7 @@ const CODE_GROUPS = {
 };
 const STATES = ['walk', 'idle', 'surf', 'climb', 'code', 'jump', 'soccer', 'held', 'fall', 'rocket', 'land', 'relax', 'pat', 'think', 'sleep', 'stretch', ...window.PET_EMOTES];
 
-function scheduleBlink() {
-  const delay = 3500 + Math.random() * 4000;
-  setTimeout(() => {
-    const eyes = document.querySelectorAll('.eye');
-    eyes.forEach((eye) => eye.classList.add('blinking'));
-    setTimeout(() => {
-      eyes.forEach((eye) => eye.classList.remove('blinking'));
-      scheduleBlink();
-    }, 250);
-  }, delay);
-}
-
-// ?lab=1: the Frame Lab drives the sprite itself (no IPC).
+// ?lab=1: the Frame Lab drives the sprite. Without it the page only waits for export.js to do so.
 const labMode = !!new URLSearchParams(location.search).get('lab');
 
 async function init() {
@@ -39,7 +25,6 @@ async function init() {
   flipGroup = document.getElementById('flip-group');
   // Rocket pack goes first so the body and arms draw over the pods.
   flipGroup.insertAdjacentHTML('afterbegin', document.getElementById('tpl-rocket').textContent);
-  headZone = document.getElementById('head-zone');
   window.ClawdPose.attach(flipGroup);
   // Hard-pixel repaint of the SVG onto a canvas (see pixel.js); the SVG stays as the hidden, still-interactive simulation.
   window.PixelRenderer?.start(creature);
@@ -69,60 +54,13 @@ async function init() {
     window.ClawdPose?.update(base === 'held', facing);
   };
 
+  window.__apply = applyState;
   if (labMode) {
-    // lab.html tooling: no state loop, the lab drives the sprite itself.
     document.body.classList.add('preview');
-    window.__labApply = applyState;
     const tag = document.createElement('script');
     tag.src = 'lab.js';
     document.body.appendChild(tag);
-    return;
   }
-  window.petAPI.onState(applyState);
-  window.petAPI.getHat?.().then((worn) => {
-    if (!worn?.length) return;
-    document.body.classList.add(...worn);
-    window.PixelRenderer?.stylesChanged();
-  });
-
-  const bindGrab = (el) => {
-    el.addEventListener('mouseenter', () => window.petAPI.setInteractive(true));
-
-    el.addEventListener('mouseleave', () => {
-      if (!held) {
-        window.petAPI.setInteractive(false);
-        window.petAPI.setPat(false);
-      }
-    });
-
-    el.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      held = true;
-      window.petAPI.setPat(false);
-      window.petAPI.dragStart(e.clientX, e.clientY);
-    });
-  };
-  bindGrab(creature);
-  window.bindPetGrab = bindGrab;
-
-  window.addEventListener('mousemove', (e) => {
-    if (held) window.ClawdPose?.move(e.screenX, e.screenY);
-  });
-
-  window.addEventListener('mouseup', () => {
-    if (held) {
-      held = false;
-      window.petAPI.dragEnd();
-    }
-  });
-
-  headZone.addEventListener('mouseenter', () => {
-    if (!held) window.petAPI.setPat(true);
-  });
-
-  headZone.addEventListener('mouseleave', () => window.petAPI.setPat(false));
-
-  scheduleBlink();
 }
 
 init();

@@ -1,43 +1,35 @@
-// Renders every Clawd animation with the real Electron renderer and packs the pixel frames for the native build.
-// Run from the repo root: node_modules/electron/dist/electron.exe native/tools/export-frames.js
-const { app, BrowserWindow } = require('electron');
-const fs = require('fs');
-const path = require('path');
-const { EMOTES, occasion } = require('../../renderer/emotes');
-
-const ROOT = path.join(__dirname, '..', '..');
-const OUT = path.join(__dirname, '..', 'assets', 'clips.bin');
-
+// Renders every Clawd animation from the SVG sprite and packs the pixel frames for the native build (native/src/clips.rs).
 const CODE = ['prep', 'raise', 'hold', 'swing', 'land', 'ears', 'sit', 'typing', 'up', 'carry', 'away', 'relax'];
-const STATES = [
+const BEFORE_EMOTES = [
   'idle', 'walk', 'surf', 'climb-up', 'climb-pause', 'climb-down', ...CODE.map((p) => `code-${p}`), 'jump', 'soccer', 'think',
   'sleep', 'stretch', 'pat', 'rocket', 'fall', 'fall-scared', 'fall-chute', 'fall-chute-scared', 'land', 'relax',
-  'land-chute', 'relax-chute', ...Object.keys(EMOTES),
+  'land-chute', 'relax-chute',
 ];
 
-// Runs in the page. Time is set by hand on every animation, so the result does not depend on how fast this machine is.
-function capture(name) {
+// Time is set by hand on every animation, so the result does not depend on how fast this machine is.
+function capture(page, name) {
+  const { document } = page;
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const canvas = document.getElementById('px');
   const context = canvas.getContext('2d');
-  const read = () => { window.PixelRenderer.draw(); return context.getImageData(0, 0, canvas.width, canvas.height).data; };
+  const read = () => { page.PixelRenderer.draw(); return context.getImageData(0, 0, canvas.width, canvas.height).data; };
   const blink = name === 'idle-blink';
   // The ride under a witch hat or a helmet: the rocket frames with the pack hidden and nothing painted on.
   const bare = name === 'rocket-bare';
-  const hats = window.PetHats;
+  const hats = page.PetHats;
   // Thinking with a message showing: the bulb gives way to the text.
   const talk = name === 'talk';
-  if (bare) window.PetHats = undefined;
+  if (bare) page.PetHats = undefined;
   // Drop every state class first: an animation cancelled for the last state only restarts after it has left the page.
-  window.__apply({ state: 'none', facing: 1 });
+  page.__apply({ state: 'none', facing: 1 });
   document.getAnimations();
-  window.__apply({ state: blink ? 'idle' : bare ? 'rocket' : talk ? 'think' : name, facing: 1, careMsg: talk });
+  page.__apply({ state: blink ? 'idle' : bare ? 'rocket' : talk ? 'think' : name, facing: 1, careMsg: talk });
   document.body.classList.toggle('hat-witch', bare);
   document.querySelectorAll('.eye').forEach((eye) => eye.classList.toggle('blinking', blink));
 
   const on = (c) => document.body.classList.contains(c);
   let clip = null, best = 0;
-  for (const [key, value] of Object.entries(window.PET_CLIPS)) {
+  for (const [key, value] of Object.entries(page.PET_CLIPS)) {
     const parts = key.split('.');
     if (parts.length > best && value.frames?.length && parts.every(on)) { clip = value; best = parts.length; }
   }
@@ -60,11 +52,11 @@ function capture(name) {
     const step = 1000 / (clip.fps || 8);
     const loopFrom = clip.loopFrom || 0;
     for (let i = 0; i < clip.frames.length; i++) {
-      window.PET_CLIP_TIME = (i + 0.5) * step;
+      page.PET_CLIP_TIME = (i + 0.5) * step;
       if (i === loopFrom) { loopAt = out.length; out.push({ key: null, ms: 0 }); }
       push(Math.round(step));
     }
-    window.PET_CLIP_TIME = undefined;
+    page.PET_CLIP_TIME = undefined;
   } else {
     let start = 0, period = 1, end = 0;
     for (const a of animations) {
@@ -86,25 +78,23 @@ function capture(name) {
   // The marker entries only kept the loop start from merging with the frame before it.
   const frames = out.filter((f) => f.key !== null);
   animations.forEach((a) => a.cancel());
-  window.PetHats = hats;
+  page.PetHats = hats;
   document.body.classList.remove('hat-witch');
   return { frames, loopAt };
 }
 
-app.whenReady().then(async () => {
-  const win = new BrowserWindow({
-    width: 66, height: 66, show: false, frame: false,
-    webPreferences: { offscreen: true, contextIsolation: false, sandbox: false, preload: path.join(__dirname, 'export-preload.js') },
-  });
-  await win.loadFile(path.join(ROOT, 'renderer/index.html'));
-  await new Promise((r) => setTimeout(r, 800));
+async function exportFrames() {
+  const log = (line) => { document.getElementById('log').textContent += `${line}\n`; };
+  const frame = document.getElementById('pet');
+  const page = frame.contentWindow;
+  const names = [...BEFORE_EMOTES, ...page.PET_EMOTES, 'idle-blink', 'rocket-bare', 'talk'];
 
   const colours = ['.'];
   const frameIds = new Map();
   const images = [];
   const clips = [];
-  for (const name of [...STATES, 'idle-blink', 'rocket-bare', 'talk']) {
-    const { frames, loopAt } = await win.webContents.executeJavaScript(`(${capture})(${JSON.stringify(name)})`);
+  for (const name of names) {
+    const { frames, loopAt } = capture(page, name);
     const entries = [];
     for (const { key, ms } of frames) {
       if (!frameIds.has(key)) {
@@ -123,13 +113,15 @@ app.whenReady().then(async () => {
       entries.push([Math.min(ms, 65535), frameIds.get(key)]);
     }
     clips.push({ name, loopAt: Math.min(loopAt, entries.length - 1), entries });
-    console.log(name, entries.length, 'frames, loop from', loopAt);
+    log(`${name}: ${entries.length} frames`);
+    // let the log paint
+    await new Promise((r) => setTimeout(r));
   }
 
   // Occasion days for the coming years, so the native build needs no lunar calendar.
   const days = [];
   for (const d = new Date(2026, 0, 1); d.getFullYear() <= 2040; d.setDate(d.getDate() + 1)) {
-    const kind = ['noel', 'tet', 'trungthu'].indexOf(occasion(d));
+    const kind = ['noel', 'tet', 'trungthu'].indexOf(page.PET_OCCASION(d));
     if (kind >= 0) days.push([d.getFullYear(), d.getMonth() + 1, d.getDate(), kind]);
   }
 
@@ -146,12 +138,15 @@ app.whenReady().then(async () => {
     [...clip.name].forEach((ch) => u8(ch.charCodeAt(0)));
     u16(clip.loopAt);
     u16(clip.entries.length);
-    for (const [ms, frame] of clip.entries) { u16(ms); u16(frame); }
+    for (const [ms, image] of clip.entries) { u16(ms); u16(image); }
   }
   u16(days.length);
   for (const [year, month, day, kind] of days) { u16(year); u8(month); u8(day); u8(kind); }
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, Buffer.from(bytes));
-  console.log(`${images.length} images, ${colours.length - 1} colours, ${days.length} occasion days, ${bytes.length} bytes`);
-  app.quit();
-});
+
+  const saved = await fetch('/frames', { method: 'PUT', body: new Uint8Array(bytes) });
+  const summary = `${images.length} images, ${colours.length - 1} colours, ${days.length} occasion days, ${bytes.length} bytes`;
+  log(saved.ok ? `Saved: ${summary}` : `Not saved (${saved.status}): run npm run lab and open this page from it.`);
+  document.title = saved.ok ? 'Export done' : 'Export failed';
+}
+
+window.addEventListener('load', () => setTimeout(exportFrames, 800));

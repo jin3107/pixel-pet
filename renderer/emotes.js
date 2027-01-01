@@ -82,12 +82,6 @@
 
   const durationMs = ({ seq, fps }) => (seq.reduce((n, [a, b, times]) => n + (b - a + 1) * times, 0) / fps) * 1000;
 
-  if (typeof module !== 'undefined') {
-    const RANDOM = Object.keys(EMOTES).filter((name) => !EMOTES[name].special);
-    module.exports = { SPRITES, EMOTES, RANDOM, durationMs, occasion };
-    return;
-  }
-
   const COLS = 50;
   const ROWS = 48;
   const CENTER_COL = 24;
@@ -154,4 +148,5 @@
     clips[`model-clawd.${name}`] = { fps: emote.fps, loopFrom: emote.loop ?? frames.length - 1, palette, frames: worn, builtin: true };
   }
   window.PET_EMOTES = Object.keys(EMOTES);
+  window.PET_OCCASION = occasion;
 })();

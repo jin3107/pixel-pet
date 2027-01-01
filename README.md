@@ -239,8 +239,8 @@ cargo test --release --manifest-path native/Cargo.toml   # tests
 pwsh -File native/installer/build.ps1                    # build the installer
 ```
 
-The animation frames are drawn with the web tools in the repository root:
-`npm install`, then `npm run lab` for Frame Lab.
+The animations are made with the web tools in `renderer/` (Node.js, no packages
+to install): `npm run lab` opens Frame Lab and the page that exports the frames.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the project layout and known setup issues. To report a
 security problem, see [SECURITY.md](SECURITY.md).
