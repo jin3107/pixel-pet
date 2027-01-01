@@ -43,7 +43,7 @@ use winit::window::{Window, WindowId};
 
 use accessories::{Moment, Outfit};
 use awareness::Category;
-use brain::{Brain, Model};
+use brain::Brain;
 use settings::Form;
 use lang::tr;
 use bubble::Bubble;
@@ -53,7 +53,7 @@ use config::Config;
 use tray::{Command, Tray};
 use update::{Event, Updater};
 use window::{KEY, key_window, message, overlay_attributes};
-use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONINFORMATION, MB_ICONWARNING};
+use windows_sys::Win32::UI::WindowsAndMessaging::MB_ICONWARNING;
 
 const TICK: Duration = Duration::from_millis(30);
 // Where the 66x66 box of the Electron pet sits on the grid: its centre column and the row the feet stand on.
@@ -178,6 +178,7 @@ impl View {
         self.config.name = form.name;
         self.config.interval = form.interval;
         self.config.off = form.off;
+        self.config.care = form.care;
         self.config.brain = form.brain;
         self.config.english = form.english;
         self.config.theme = form.theme;
@@ -408,46 +409,8 @@ impl ApplicationHandler for App {
                             settings::open(sender.clone());
                         }
                     }
-                    Command::Care(on) => {
-                        view.config.care = on;
-                        config::save(&view.config);
-                        view.schedule_care();
-                    }
-                    Command::Every(minutes) => {
-                        view.config.interval = config::preset(minutes);
-                        config::save(&view.config);
-                        view.schedule_care();
-                    }
                     Command::SayNow => view.say(),
                     Command::Watch(on) => view.set_watch(on),
-                    Command::Brain(on) => {
-                        view.config.brain = on;
-                        config::save(&view.config);
-                        view.brain = Brain::default();
-                        if on && let Err(reason) = Model::load().target() {
-                            let reason = reason.to_string();
-                            std::thread::spawn(move || message(&reason, MB_ICONWARNING));
-                        }
-                    }
-                    Command::SaveKey => {
-                        // Read here, on the thread that owns the clipboard access; only the report waits.
-                        let saved = match Model::load().target_host() {
-                            Some(host) => secret::save_from_clipboard(&host).map(|()| if lang::english() { format!("Saved the key for {host} and cleared the clipboard.") } else { format!("Đã lưu key cho {host} và xóa khỏi clipboard.") }),
-                            None => Err(tr("Địa chỉ endpoint không hợp lệ.", "The endpoint address is not valid.")),
-                        };
-                        view.brain = Brain::default();
-                        std::thread::spawn(move || match saved {
-                            Ok(text) => message(&text, MB_ICONINFORMATION),
-                            Err(text) => message(text, MB_ICONWARNING),
-                        });
-                    }
-                    Command::ForgetKey => secret::forget(),
-                    Command::TestBrain => {
-                        std::thread::spawn(|| match brain::test(&Model::load(), None) {
-                            Ok(()) => message(tr("Kết nối thành công.", "Connected."), MB_ICONINFORMATION),
-                            Err(reason) => message(&reason, MB_ICONWARNING),
-                        });
-                    }
                     Command::CheckUpdate => {
                         if let Some(updater) = &self.updater {
                             updater.check_now();

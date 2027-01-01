@@ -28,6 +28,7 @@ use crate::window::message;
 /// What the window holds when save is pressed.
 pub struct Form {
     pub name: String,
+    pub care: bool,
     pub interval: (u32, u32),
     /// bit n set: built-in message n is switched off
     pub off: u32,
@@ -59,6 +60,7 @@ const TEST: i32 = 112;
 const MESSAGE: i32 = 200;
 const LANGUAGE: i32 = 114;
 const THEME: i32 = 115;
+const CARE: i32 = 116;
 /// The two tabs are buttons drawn by hand: the standard tab control has no dark look.
 const TAB: i32 = 120;
 /// A tick box's text is a label of its own, so its colour can follow the theme.
@@ -77,7 +79,7 @@ const TOP: i32 = 36;
 /// Resource id of the icon in app.rc.
 const ICON: usize = 1;
 const WIDTH: i32 = 368;
-const HEIGHT: i32 = 558;
+const HEIGHT: i32 = 584;
 
 /// The window that is open, 0 for none, -1 while one is being made.
 static OPEN: AtomicIsize = AtomicIsize::new(0);
@@ -199,6 +201,7 @@ fn read(window: HWND) -> Result<Form, &'static str> {
         interval: (min, max),
         off,
         own: config::lines(&text_of(window, OWN)),
+        care: ticked(window, CARE),
         brain: ticked(window, BRAIN),
         model: model_of(window),
         key: typed_key(window),
@@ -362,23 +365,24 @@ fn fill(builder: &Builder, config: &Config, own: &[String], model: &Model) {
     builder.label(tr("Tên pet", "Pet name"), (16, 14 + TOP, 320));
     builder.edit(0, (16, 34 + TOP, 320, 24), NAME);
     set_text(window, NAME, &config.name);
-    builder.label(tr("Nhắc mỗi từ", "Every"), (16, 72 + TOP, 80));
-    builder.edit(ES_NUMBER as u32, (100, 68 + TOP, 56, 24), MIN);
-    builder.label(tr("đến", "to"), (164, 72 + TOP, 28));
-    builder.edit(ES_NUMBER as u32, (196, 68 + TOP, 56, 24), MAX);
-    builder.label(tr("phút", "minutes"), (260, 72 + TOP, 60));
+    builder.check(tr("Bật nhắc nhở", "Reminders on"), (16, 68 + TOP, 320), CARE, config.care);
+    builder.label(tr("Nhắc mỗi từ", "Every"), (16, 98 + TOP, 80));
+    builder.edit(ES_NUMBER as u32, (100, 94 + TOP, 56, 24), MIN);
+    builder.label(tr("đến", "to"), (164, 98 + TOP, 28));
+    builder.edit(ES_NUMBER as u32, (196, 94 + TOP, 56, 24), MAX);
+    builder.label(tr("phút", "minutes"), (260, 98 + TOP, 60));
     set_text(window, MIN, &config.interval.0.to_string());
     set_text(window, MAX, &config.interval.1.to_string());
-    builder.label(tr("Câu nhắc có sẵn", "Built-in messages"), (16, 104 + TOP, 320));
+    builder.label(tr("Câu nhắc có sẵn", "Built-in messages"), (16, 130 + TOP, 320));
     for (i, text) in default_messages().iter().enumerate() {
-        builder.check(text, (16, 124 + TOP + 22 * i as i32, 330), MESSAGE + i as i32, config.off & (1 << i) == 0);
+        builder.check(text, (16, 150 + TOP + 22 * i as i32, 330), MESSAGE + i as i32, config.off & (1 << i) == 0);
     }
-    builder.label(tr("Câu nhắc của bạn (mỗi dòng một câu)", "Your own messages (one per line)"), (16, 286 + TOP, 320));
+    builder.label(tr("Câu nhắc của bạn (mỗi dòng một câu)", "Your own messages (one per line)"), (16, 312 + TOP, 320));
     builder.add(
         "EDIT",
         "",
         WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32,
-        (16, 306 + TOP, 320, 108),
+        (16, 332 + TOP, 320, 108),
         OWN,
     );
     set_text(window, OWN, &own.join("\r\n"));
@@ -389,12 +393,12 @@ fn fill(builder: &Builder, config: &Config, own: &[String], model: &Model) {
         }
         unsafe { SendDlgItemMessageW(window, id, CB_SETCURSEL, chosen, 0) };
     };
-    builder.label(tr("Ngôn ngữ", "Language"), (16, 422 + TOP, 160));
-    pick(LANGUAGE, (16, 442 + TOP, 156, 160), &["Tiếng Việt", "English"], usize::from(config.english));
-    builder.label("Theme", (180, 422 + TOP, 156));
+    builder.label(tr("Ngôn ngữ", "Language"), (16, 448 + TOP, 160));
+    pick(LANGUAGE, (16, 468 + TOP, 156, 160), &["Tiếng Việt", "English"], usize::from(config.english));
+    builder.label("Theme", (180, 448 + TOP, 156));
     let themes = [tr("Theo Windows", "Follow Windows"), tr("Sáng", "Light"), tr("Tối", "Dark")];
     let current = theme::ALL.iter().position(|t| t.0 == config.theme).unwrap_or(0);
-    pick(THEME, (180, 442 + TOP, 156, 160), &themes, current);
+    pick(THEME, (180, 468 + TOP, 156, 160), &themes, current);
 
     builder.page.set(Some(1));
     builder.check(tr("Bật Mini brain (LLM)", "Mini brain (LLM) on"), (16, 14 + TOP, 320), BRAIN, config.brain);
@@ -426,8 +430,8 @@ fn fill(builder: &Builder, config: &Config, own: &[String], model: &Model) {
     show_key_state(window);
 
     builder.page.set(None);
-    builder.button(tr("Lưu", "Save"), BS_DEFPUSHBUTTON as u32, (168, 516, 88, 30), SAVE);
-    builder.button(tr("Hủy", "Cancel"), 0, (264, 516, 88, 30), CANCEL);
+    builder.button(tr("Lưu", "Save"), BS_DEFPUSHBUTTON as u32, (168, 542, 88, 30), SAVE);
+    builder.button(tr("Hủy", "Cancel"), 0, (264, 542, 88, 30), CANCEL);
     show_page(window, 0);
 }
 
@@ -548,7 +552,7 @@ mod tests {
         let form = receive.try_recv().expect("saved");
         assert!(form.name == "Cua" && form.interval == (5, 9) && form.off == 0b101 && form.brain);
         assert!(form.own == own && form.model == model && form.key.is_none() && !form.forget_key);
-        assert!(form.theme == Theme::Dark && !form.english);
+        assert!(form.theme == Theme::Dark && !form.english && form.care);
     }
 
     #[test]

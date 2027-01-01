@@ -7,8 +7,6 @@ use crate::settings_file::{self, write};
 use crate::theme::{self, Theme};
 
 const HATS: [(Hat, &str); 4] = [(Hat::None, "none"), (Hat::Witch, "witch"), (Hat::Helmet, "helmet"), (Hat::Beanie, "beanie")];
-/// Minutes between care messages the tray offers.
-pub const INTERVALS: [u32; 3] = [30, 60, 120];
 
 pub const DEFAULT_NAME: &str = "Pixel Pet";
 pub const DEFAULT_MESSAGES: [&str; 7] = [
