@@ -65,11 +65,6 @@ impl Model {
         settings_file::write(FILE, &self.format());
     }
 
-    pub fn choose(provider: usize) {
-        let (_, _, endpoint, model, effort) = PROVIDERS[provider];
-        settings_file::write(FILE, &Model { endpoint: endpoint.into(), model: model.into(), effort: effort.into() }.format());
-    }
-
     pub fn target_host(&self) -> Option<String> {
         Url::parse(&self.endpoint).map(|url| url.host)
     }

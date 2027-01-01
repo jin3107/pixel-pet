@@ -162,15 +162,14 @@ Clawd is the default look. The tray menu adds to it:
 About once an hour it pauses and shows a short check-in (drink water, stretch,
 rest your eyes...). The bubble is its own overlay window, not an OS
 notification, so it appears even if system notifications are off. You choose
-which messages are used, add your own, and set the interval in **Settings**;
-the tray menu (**Reminders**) switches them off.
+which messages are used, add your own, and set the interval or switch them off in **Settings**.
 (If you turn on app awareness, below, it speaks at moments that fit what you are
 doing instead of on this timer.)
 
 ## Optional features
 
-Both are **off by default**. Switch them on from the tray menu; Mini brain is
-also configured in **Settings**.
+Both are **off by default**. App watching is switched on from the tray menu, Mini
+brain in **Settings**.
 
 ### Notice what I am doing
 
@@ -204,7 +203,7 @@ xAI, a local Ollama server (no key needed), or your own.
 - **What is sent:** the hour, the activity category (for example "coding"), the
   pet's name and current action, and its last few choices. Never window
   titles or app names.
-- **Your key:** pasted in Settings (or saved from the clipboard in the tray menu),
+- **Your key:** pasted in Settings,
   it is encrypted for your Windows account before it is saved, only ever sent to
   the provider it was saved for, and never shown again. The environment
   variables `BRAIN_API_KEY` or `XAI_API_KEY` take precedence if set.
