@@ -21,7 +21,9 @@ $version = (Select-String -Path (Join-Path $native 'Cargo.toml') -Pattern '^vers
 $out = Join-Path $native 'target\installer'
 New-Item -ItemType Directory -Force $out | Out-Null
 $setup = Join-Path $out 'pixel-pet.exe'
-& $makensis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DSOURCE=$native\target\release\pixel-pet-native.exe" "/DICON=$icon" "/DOUTPUT=$setup" (Join-Path $PSScriptRoot 'pixel-pet.nsi')
+$targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $native 'target' }
+$exe = Join-Path $targetDir 'release\pixel-pet-native.exe'
+& $makensis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DSOURCE=$exe" "/DICON=$icon" "/DOUTPUT=$setup" (Join-Path $PSScriptRoot 'pixel-pet.nsi')
 if ($LASTEXITCODE) { throw 'makensis failed' }
 # electron-updater, still running in installed Electron copies, checks the download against this.
 $hash = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($setup)))
